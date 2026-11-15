@@ -1,4 +1,5 @@
 
+// FRONTEND DATE SHEET: Edit the JSX for visible timetable and generator content; visual styles are in ../datesheet.css.
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {

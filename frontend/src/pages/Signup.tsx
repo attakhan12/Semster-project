@@ -1,3 +1,4 @@
+// FRONTEND SIGNUP: Edit the JSX for visible form content and handleSignup for validation/submission behavior; styles are in ../index.css.
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";

@@ -1,3 +1,4 @@
+// FRONTEND USERS: Edit the JSX for the users table and messages; shared visual styles are in ../index.css.
 import { useEffect, useState } from "react";
 
 interface User {

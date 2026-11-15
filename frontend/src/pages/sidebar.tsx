@@ -1,3 +1,4 @@
+// FRONTEND NAVIGATION: Change sidebar labels, links, or icons in this component; appearance is in ../index.css.
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   CalendarDays, DoorOpen, ClipboardList, Users,

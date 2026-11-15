@@ -1,3 +1,4 @@
+// FRONTEND LOGIN: Edit the JSX for labels/content and the form handler for login behavior; styles are in ../index.css.
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";

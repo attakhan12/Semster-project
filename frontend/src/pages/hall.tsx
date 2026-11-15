@@ -1,4 +1,4 @@
-// frontend/src/pages/hall.tsx
+// FRONTEND HALLS: Edit the JSX for hall and seating content; visual styles are in ../hall.css and ../datesheet.css.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";

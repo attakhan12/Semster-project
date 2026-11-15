@@ -1,4 +1,5 @@
 
+// FRONTEND ROUTES: Add or change the page URLs and the components rendered for each route here.
 import {
   BrowserRouter,
   Routes,

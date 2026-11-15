@@ -1,3 +1,4 @@
+// FRONTEND DASHBOARD: Edit the JSX below for visible text/cards; shared class styles are in ../index.css.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
