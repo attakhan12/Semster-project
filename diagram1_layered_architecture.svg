@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 680" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <!-- Arrow Markers -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#174b3d"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <!-- Title Section -->
+  <rect x="25" y="20" width="900" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="475" y="45" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ETIS — LAYERED ARCHITECTURE DIAGRAM</text>
+  <text x="475" y="65" text-anchor="middle" font-size="12" fill="#64748b">Presentation Layer  ➔  Application &amp; Business Layer  ➔  Data Persistence Layer</text>
+
+  <!-- ================= LAYER 1: PRESENTATION LAYER ================= -->
+  <rect x="25" y="100" width="900" height="150" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="112" width="220" height="24" rx="4" fill="#174b3d"/>
+  <text x="50" y="128" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">1. PRESENTATION LAYER (UI)</text>
+  <text x="270" y="129" font-size="11" font-weight="600" fill="#166534">Frontend: React 18 · TypeScript · Vite · Tailwind</text>
+
+  <!-- UI Cards -->
+  <g transform="translate(45, 145)">
+    <!-- Card 1 -->
+    <rect x="0" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="12" y="24" font-size="13" font-weight="700" fill="#0f172a">Dashboard View</text>
+    <text x="12" y="42" font-size="11" fill="#64748b">dashboard.tsx</text>
+    <text x="12" y="60" font-size="10.5" fill="#334155">• Live capacity counters</text>
+    <text x="12" y="74" font-size="10.5" fill="#334155">• Exam Cell operations board</text>
+
+    <!-- Card 2 -->
+    <rect x="220" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="220" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="232" y="24" font-size="13" font-weight="700" fill="#0f172a">Date Sheet Module</text>
+    <text x="232" y="42" font-size="11" fill="#64748b">datesheet.tsx</text>
+    <text x="232" y="60" font-size="10.5" fill="#334155">• Semesters 1–8 timetable</text>
+    <text x="232" y="74" font-size="10.5" fill="#334155">• "+ Add Subject" modal</text>
+
+    <!-- Card 3 -->
+    <rect x="440" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="440" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="452" y="24" font-size="13" font-weight="700" fill="#0f172a">Halls &amp; Duty View</text>
+    <text x="452" y="42" font-size="11" fill="#64748b">hall.tsx</text>
+    <text x="452" y="60" font-size="10.5" fill="#334155">• 10-column seating grid</text>
+    <text x="452" y="74" font-size="10.5" fill="#334155">• 56 Faculty duty roster</text>
+
+    <!-- Card 4 -->
+    <rect x="660" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="660" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="672" y="24" font-size="13" font-weight="700" fill="#0f172a">Authentication</text>
+    <text x="672" y="42" font-size="11" fill="#64748b">Login.tsx / Signup.tsx</text>
+    <text x="672" y="60" font-size="10.5" fill="#334155">• Name &amp; RegNo validation</text>
+    <text x="672" y="74" font-size="10.5" fill="#334155">• Protected session routing</text>
+  </g>
+
+  <!-- Flow Arrows L1 -> L2 -->
+  <line x1="142" y1="250" x2="142" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="362" y1="250" x2="362" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="582" y1="250" x2="582" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="802" y1="250" x2="802" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <text x="475" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#174b3d" background="#ffffff">REST API Calls · HTTP JSON · CORS Protected</text>
+
+  <!-- ================= LAYER 2: APPLICATION & BUSINESS LAYER ================= -->
+  <rect x="25" y="295" width="900" height="175" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="307" width="270" height="24" rx="4" fill="#1d4ed8"/>
+  <text x="50" y="323" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">2. APPLICATION &amp; BUSINESS LOGIC LAYER</text>
+  <text x="320" y="324" font-size="11" font-weight="600" fill="#1e40af">Backend: Python FastAPI · Pydantic Validation</text>
+
+  <!-- Backend Cards -->
+  <g transform="translate(45, 340)">
+    <!-- Controller 1 -->
+    <rect x="0" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="12" y="24" font-size="13" font-weight="700" fill="#0f172a">main.py (App &amp; Auth Controller)</text>
+    <text x="12" y="42" font-size="10.5" fill="#334155">• POST /api/auth/signup &amp; /login</text>
+    <text x="12" y="58" font-size="10.5" fill="#334155">• Server-side Name Regex validation</text>
+    <text x="12" y="74" font-size="10.5" fill="#334155">• Password Security (PBKDF2-SHA256)</text>
+    <text x="12" y="90" font-size="10.5" fill="#1e40af">⚡ Factory: get_database()</text>
+
+    <!-- Controller 2 -->
+    <rect x="295" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="295" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="307" y="24" font-size="13" font-weight="700" fill="#0f172a">datesheet.py (Scheduling Engine)</text>
+    <text x="307" y="42" font-size="10.5" fill="#334155">• GET /api/datesheet/subjects</text>
+    <text x="307" y="58" font-size="10.5" fill="#334155">• POST /api/datesheet/subjects (Add)</text>
+    <text x="307" y="74" font-size="10.5" fill="#334155">• Clash-free Gap Allocation Engine</text>
+    <text x="307" y="90" font-size="10.5" fill="#1e40af">• Holiday &amp; Sunday exclusion logic</text>
+
+    <!-- Controller 3 -->
+    <rect x="590" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="590" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="602" y="24" font-size="13" font-weight="700" fill="#0f172a">hall.py (Seating &amp; Duty Engine)</text>
+    <text x="602" y="42" font-size="10.5" fill="#334155">• GET /api/halls &amp; /api/halls/seating</text>
+    <text x="602" y="58" font-size="10.5" fill="#334155">• Interleaved Anti-Cheating Strategy</text>
+    <text x="602" y="74" font-size="10.5" fill="#334155">• 1:30 Invigilator quota calculator</text>
+    <text x="602" y="90" font-size="10.5" fill="#1e40af">⚡ Context Manager: @contextmanager db()</text>
+  </g>
+
+  <!-- Flow Arrows L2 -> L3 -->
+  <line x1="177" y1="470" x2="177" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <line x1="472" y1="470" x2="472" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <line x1="767" y1="470" x2="767" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <text x="475" y="494" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">SQL Queries (SELECT, INSERT, UPDATE) · sqlite3.Row</text>
+
+  <!-- ================= LAYER 3: DATA PERSISTENCE LAYER ================= -->
+  <rect x="25" y="515" width="900" height="140" rx="12" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="527" width="250" height="24" rx="4" fill="#7e22ce"/>
+  <text x="50" y="543" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">3. DATA PERSISTENCE LAYER</text>
+  <text x="300" y="544" font-size="11" font-weight="600" fill="#6b21a8">Relational Storage: SQLite Database Engine (etis.db)</text>
+
+  <!-- Database Tables -->
+  <g transform="translate(45, 560)">
+    <!-- Table 1 -->
+    <rect x="0" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="12" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ users</text>
+    <text x="12" y="42" font-size="10.5" fill="#334155">• id, full_name, email</text>
+    <text x="12" y="58" font-size="10.5" fill="#334155">• reg_no, password_hash</text>
+
+    <!-- Table 2 -->
+    <rect x="220" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="220" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="232" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ subjects</text>
+    <text x="232" y="42" font-size="10.5" fill="#334155">• code, name, semester</text>
+    <text x="232" y="58" font-size="10.5" fill="#334155">• credit_hours, is_core</text>
+
+    <!-- Table 3 -->
+    <rect x="440" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="440" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="452" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ invigilators</text>
+    <text x="452" y="42" font-size="10.5" fill="#334155">• id, name, department</text>
+    <text x="452" y="58" font-size="10.5" fill="#334155">• subject_specialty (56)</text>
+
+    <!-- Table 4 -->
+    <rect x="660" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="660" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="672" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ halls &amp; seats</text>
+    <text x="672" y="42" font-size="10.5" fill="#334155">• hall_id, capacity, kind</text>
+    <text x="672" y="58" font-size="10.5" fill="#334155">• row_allocations (7 halls)</text>
+  </g>
+</svg>

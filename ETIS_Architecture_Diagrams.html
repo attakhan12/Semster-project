@@ -1,0 +1,432 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office'
+      xmlns:w='urn:schemas-microsoft-com:office:word'
+      xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+  <meta charset="utf-8">
+  <title>ETIS — System Architecture & Design Patterns</title>
+  <!--[if gte mso 9]>
+  <xml>
+    <w:WordDocument>
+      <w:View>Print</w:View>
+      <w:Zoom>100</w:Zoom>
+      <w:DoNotOptimizeForBrowser/>
+    </w:WordDocument>
+  </xml>
+  <![endif]-->
+  <style>
+    @page Section1 {
+      size: 8.5in 11.0in;
+      margin: 0.75in 0.75in 0.75in 0.75in;
+      mso-header-margin: 0.5in;
+      mso-footer-margin: 0.5in;
+    }
+    div.Section1 {
+      page: Section1;
+    }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 11pt;
+      color: #1e293b;
+      background-color: #ffffff;
+      line-height: 1.5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 20pt;
+      color: #0f172a;
+      border-bottom: 2px solid #174b3d;
+      padding-bottom: 6px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 11pt;
+      color: #64748b;
+      margin-bottom: 25px;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #174b3d;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+    }
+    p {
+      margin: 6px 0 12px 0;
+      text-align: justify;
+    }
+    .diagram-container {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0 20px 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 10pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: bold;
+    }
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .highlight-box {
+      background-color: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 10px 15px;
+      margin: 12px 0;
+      font-size: 10.5pt;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+    @media print {
+      .no-print {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="Section1">
+
+  <div class="no-print" style="background:#e0f2fe; border:1px solid #38bdf8; border-radius:6px; padding:10px 15px; margin-bottom:20px; font-size:12px; color:#0369a1; display:flex; justify-content:space-between; align-items:center;">
+    <span>📄 <b>ETIS Architecture Document:</b> This file can be opened directly in <b>Microsoft Word</b> (double-click the <code>.doc</code> file) or saved as a <b>PDF</b> (press <code>Ctrl + P</code> in your browser).</span>
+    <button onclick="window.print()" style="background:#0284c7; color:white; border:none; padding:6px 14px; border-radius:4px; font-weight:bold; cursor:pointer;">Print to PDF</button>
+  </div>
+
+  <h1>Examination Timetable &amp; Seating Information System (ETIS)</h1>
+  <div class="subtitle">System Architecture &amp; Design Pattern Specification Document · Department of Software Engineering</div>
+
+  <!-- SECTION 1 -->
+  <h2>1. Pattern 1: Layered Architecture Pattern</h2>
+  <p>
+    The ETIS system implements a strict <b>3-Tier Layered Architecture</b>. This architectural pattern separates system responsibilities into three distinct layers, ensuring that changes to the User Interface do not compromise business logic or data integrity.
+  </p>
+
+  <div class="diagram-container">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 680" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <!-- Arrow Markers -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#174b3d"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <!-- Title Section -->
+  <rect x="25" y="20" width="900" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="475" y="45" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ETIS — LAYERED ARCHITECTURE DIAGRAM</text>
+  <text x="475" y="65" text-anchor="middle" font-size="12" fill="#64748b">Presentation Layer  ➔  Application &amp; Business Layer  ➔  Data Persistence Layer</text>
+
+  <!-- ================= LAYER 1: PRESENTATION LAYER ================= -->
+  <rect x="25" y="100" width="900" height="150" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="112" width="220" height="24" rx="4" fill="#174b3d"/>
+  <text x="50" y="128" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">1. PRESENTATION LAYER (UI)</text>
+  <text x="270" y="129" font-size="11" font-weight="600" fill="#166534">Frontend: React 18 · TypeScript · Vite · Tailwind</text>
+
+  <!-- UI Cards -->
+  <g transform="translate(45, 145)">
+    <!-- Card 1 -->
+    <rect x="0" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="12" y="24" font-size="13" font-weight="700" fill="#0f172a">Dashboard View</text>
+    <text x="12" y="42" font-size="11" fill="#64748b">dashboard.tsx</text>
+    <text x="12" y="60" font-size="10.5" fill="#334155">• Live capacity counters</text>
+    <text x="12" y="74" font-size="10.5" fill="#334155">• Exam Cell operations board</text>
+
+    <!-- Card 2 -->
+    <rect x="220" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="220" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="232" y="24" font-size="13" font-weight="700" fill="#0f172a">Date Sheet Module</text>
+    <text x="232" y="42" font-size="11" fill="#64748b">datesheet.tsx</text>
+    <text x="232" y="60" font-size="10.5" fill="#334155">• Semesters 1–8 timetable</text>
+    <text x="232" y="74" font-size="10.5" fill="#334155">• "+ Add Subject" modal</text>
+
+    <!-- Card 3 -->
+    <rect x="440" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="440" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="452" y="24" font-size="13" font-weight="700" fill="#0f172a">Halls &amp; Duty View</text>
+    <text x="452" y="42" font-size="11" fill="#64748b">hall.tsx</text>
+    <text x="452" y="60" font-size="10.5" fill="#334155">• 10-column seating grid</text>
+    <text x="452" y="74" font-size="10.5" fill="#334155">• 56 Faculty duty roster</text>
+
+    <!-- Card 4 -->
+    <rect x="660" y="0" width="195" height="85" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="660" y="0" width="195" height="5" rx="2" fill="#174b3d"/>
+    <text x="672" y="24" font-size="13" font-weight="700" fill="#0f172a">Authentication</text>
+    <text x="672" y="42" font-size="11" fill="#64748b">Login.tsx / Signup.tsx</text>
+    <text x="672" y="60" font-size="10.5" fill="#334155">• Name &amp; RegNo validation</text>
+    <text x="672" y="74" font-size="10.5" fill="#334155">• Protected session routing</text>
+  </g>
+
+  <!-- Flow Arrows L1 -> L2 -->
+  <line x1="142" y1="250" x2="142" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="362" y1="250" x2="362" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="582" y1="250" x2="582" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <line x1="802" y1="250" x2="802" y2="288" stroke="#174b3d" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+  <text x="475" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#174b3d" background="#ffffff">REST API Calls · HTTP JSON · CORS Protected</text>
+
+  <!-- ================= LAYER 2: APPLICATION & BUSINESS LAYER ================= -->
+  <rect x="25" y="295" width="900" height="175" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="307" width="270" height="24" rx="4" fill="#1d4ed8"/>
+  <text x="50" y="323" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">2. APPLICATION &amp; BUSINESS LOGIC LAYER</text>
+  <text x="320" y="324" font-size="11" font-weight="600" fill="#1e40af">Backend: Python FastAPI · Pydantic Validation</text>
+
+  <!-- Backend Cards -->
+  <g transform="translate(45, 340)">
+    <!-- Controller 1 -->
+    <rect x="0" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="12" y="24" font-size="13" font-weight="700" fill="#0f172a">main.py (App &amp; Auth Controller)</text>
+    <text x="12" y="42" font-size="10.5" fill="#334155">• POST /api/auth/signup &amp; /login</text>
+    <text x="12" y="58" font-size="10.5" fill="#334155">• Server-side Name Regex validation</text>
+    <text x="12" y="74" font-size="10.5" fill="#334155">• Password Security (PBKDF2-SHA256)</text>
+    <text x="12" y="90" font-size="10.5" fill="#1e40af">⚡ Factory: get_database()</text>
+
+    <!-- Controller 2 -->
+    <rect x="295" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="295" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="307" y="24" font-size="13" font-weight="700" fill="#0f172a">datesheet.py (Scheduling Engine)</text>
+    <text x="307" y="42" font-size="10.5" fill="#334155">• GET /api/datesheet/subjects</text>
+    <text x="307" y="58" font-size="10.5" fill="#334155">• POST /api/datesheet/subjects (Add)</text>
+    <text x="307" y="74" font-size="10.5" fill="#334155">• Clash-free Gap Allocation Engine</text>
+    <text x="307" y="90" font-size="10.5" fill="#1e40af">• Holiday &amp; Sunday exclusion logic</text>
+
+    <!-- Controller 3 -->
+    <rect x="590" y="0" width="265" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="590" y="0" width="265" height="5" rx="2" fill="#1d4ed8"/>
+    <text x="602" y="24" font-size="13" font-weight="700" fill="#0f172a">hall.py (Seating &amp; Duty Engine)</text>
+    <text x="602" y="42" font-size="10.5" fill="#334155">• GET /api/halls &amp; /api/halls/seating</text>
+    <text x="602" y="58" font-size="10.5" fill="#334155">• Interleaved Anti-Cheating Strategy</text>
+    <text x="602" y="74" font-size="10.5" fill="#334155">• 1:30 Invigilator quota calculator</text>
+    <text x="602" y="90" font-size="10.5" fill="#1e40af">⚡ Context Manager: @contextmanager db()</text>
+  </g>
+
+  <!-- Flow Arrows L2 -> L3 -->
+  <line x1="177" y1="470" x2="177" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <line x1="472" y1="470" x2="472" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <line x1="767" y1="470" x2="767" y2="508" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-blue)"/>
+  <text x="475" y="494" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">SQL Queries (SELECT, INSERT, UPDATE) · sqlite3.Row</text>
+
+  <!-- ================= LAYER 3: DATA PERSISTENCE LAYER ================= -->
+  <rect x="25" y="515" width="900" height="140" rx="12" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="40" y="527" width="250" height="24" rx="4" fill="#7e22ce"/>
+  <text x="50" y="543" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.5">3. DATA PERSISTENCE LAYER</text>
+  <text x="300" y="544" font-size="11" font-weight="600" fill="#6b21a8">Relational Storage: SQLite Database Engine (etis.db)</text>
+
+  <!-- Database Tables -->
+  <g transform="translate(45, 560)">
+    <!-- Table 1 -->
+    <rect x="0" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="0" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="12" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ users</text>
+    <text x="12" y="42" font-size="10.5" fill="#334155">• id, full_name, email</text>
+    <text x="12" y="58" font-size="10.5" fill="#334155">• reg_no, password_hash</text>
+
+    <!-- Table 2 -->
+    <rect x="220" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="220" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="232" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ subjects</text>
+    <text x="232" y="42" font-size="10.5" fill="#334155">• code, name, semester</text>
+    <text x="232" y="58" font-size="10.5" fill="#334155">• credit_hours, is_core</text>
+
+    <!-- Table 3 -->
+    <rect x="440" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="440" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="452" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ invigilators</text>
+    <text x="452" y="42" font-size="10.5" fill="#334155">• id, name, department</text>
+    <text x="452" y="58" font-size="10.5" fill="#334155">• subject_specialty (56)</text>
+
+    <!-- Table 4 -->
+    <rect x="660" y="0" width="195" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="660" y="0" width="195" height="5" rx="2" fill="#7e22ce"/>
+    <text x="672" y="24" font-size="12" font-weight="700" fill="#0f172a">🗄️ halls &amp; seats</text>
+    <text x="672" y="42" font-size="10.5" fill="#334155">• hall_id, capacity, kind</text>
+    <text x="672" y="58" font-size="10.5" fill="#334155">• row_allocations (7 halls)</text>
+  </g>
+</svg>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Layer</th>
+        <th style="width: 35%;">Component Files</th>
+        <th style="width: 40%;">Primary Responsibility</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1. Presentation Layer (UI)</b></td>
+        <td><code>dashboard.tsx</code>, <code>datesheet.tsx</code>, <code>hall.tsx</code>, <code>Signup.tsx</code></td>
+        <td>Renders interactive forms, seating matrices, live status bars, and submits sanitized requests via REST API.</td>
+      </tr>
+      <tr>
+        <td><b>2. Application / Business Layer</b></td>
+        <td><code>main.py</code>, <code>datesheet.py</code>, <code>hall.py</code> (FastAPI)</td>
+        <td>Implements scheduling clash-prevention, student roll regex validation, password hashing, and duty allocation algorithms.</td>
+      </tr>
+      <tr>
+        <td><b>3. Data Persistence Layer</b></td>
+        <td><code>etis.db</code> (SQLite Relational Database)</td>
+        <td>Maintains persistent relational records for 41+ courses, 7 exam halls, 56 faculty members, and registered student accounts.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 2 -->
+  <h2>2. Pattern 2: Singleton &amp; Factory Method Patterns</h2>
+  <p>
+    For resource and state management, ETIS implements the <b>Singleton Pattern</b> combined with the <b>Factory Method Pattern</b>:
+  </p>
+  <ul>
+    <li><b>Singleton Pattern:</b> Guarantees that there is only <i>one central SQLite database file (<code>etis.db</code>)</i> and <i>one running FastAPI application instance (<code>app</code>)</i>. This prevents race conditions and ensures that changes made in the Date Sheet module or Faculty Roster are instantly visible across all halls.</li>
+    <li><b>Factory Method Pattern:</b> Database connection routines like <code>get_database()</code> and <code>@contextmanager db()</code> encapsulate connection construction, configure SQLite row mapping, and ensure safe connection closing.</li>
+  </ul>
+
+  <div class="diagram-container">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 680" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow2" x="-5%" y="-5%" width="110%" height="110%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#7e22ce"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+
+  <!-- Title Section -->
+  <rect x="25" y="20" width="900" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="475" y="45" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ETIS — SINGLETON &amp; FACTORY METHOD PATTERNS</text>
+  <text x="475" y="65" text-anchor="middle" font-size="12" fill="#64748b">Centralized Resource Management (Singleton) &amp; On-Demand Connection Factory</text>
+
+  <!-- ================= TOP: CLIENT CONSUMERS ================= -->
+  <rect x="25" y="95" width="900" height="110" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow2)"/>
+  <text x="45" y="118" font-size="12" font-weight="700" fill="#334155">CLIENT LAYER (Frontend Views Requesting Data)</text>
+
+  <g transform="translate(45, 130)">
+    <rect x="0" y="0" width="265" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="14" y="25" font-size="13" font-weight="700" fill="#0f172a">Board View</text>
+    <text x="14" y="45" font-size="11" fill="#64748b">Fetches live seat, teacher &amp; subject stats</text>
+
+    <rect x="295" y="0" width="265" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="309" y="25" font-size="13" font-weight="700" fill="#0f172a">Date Sheet View</text>
+    <text x="309" y="45" font-size="11" fill="#64748b">Adds new subjects &amp; generates schedules</text>
+
+    <rect x="590" y="0" width="265" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="604" y="25" font-size="13" font-weight="700" fill="#0f172a">Halls &amp; Seating View</text>
+    <text x="604" y="45" font-size="11" fill="#64748b">Allocates interleaved seats &amp; duties</text>
+  </g>
+
+  <!-- Connectors from UI to Backend -->
+  <line x1="177" y1="205" x2="177" y2="245" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <line x1="472" y1="205" x2="472" y2="245" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <line x1="767" y1="205" x2="767" y2="245" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- ================= MIDDLE-LEFT: BACKEND CONSUMERS ================= -->
+  <rect x="25" y="250" width="410" height="190" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" filter="url(#shadow2)"/>
+  <rect x="40" y="262" width="230" height="22" rx="4" fill="#15803d"/>
+  <text x="48" y="277" font-size="11" font-weight="700" fill="#ffffff">FASTAPI CONTROLLERS / CONSUMERS</text>
+
+  <g transform="translate(45, 295)">
+    <rect x="0" y="0" width="370" height="38" rx="6" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+    <text x="12" y="24" font-size="12" font-weight="600" fill="#0f172a">main.py ➔ uses get_database() for auth &amp; users</text>
+
+    <rect x="0" y="46" width="370" height="38" rx="6" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+    <text x="12" y="70" font-size="12" font-weight="600" fill="#0f172a">datesheet.py ➔ uses get_database() for 41+ subjects</text>
+
+    <rect x="0" y="92" width="370" height="38" rx="6" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+    <text x="12" y="116" font-size="12" font-weight="600" fill="#0f172a">hall.py ➔ uses @contextmanager db() for 56 teachers</text>
+  </g>
+
+  <!-- Connectors to Factory -->
+  <path d="M 435 345 L 490 345" stroke="#15803d" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="462" y="335" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">Requests</text>
+
+  <!-- ================= MIDDLE-RIGHT: FACTORY METHOD PATTERN ================= -->
+  <rect x="495" y="250" width="430" height="190" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5" filter="url(#shadow2)"/>
+  <rect x="510" y="262" width="210" height="22" rx="4" fill="#c2410c"/>
+  <text x="518" y="277" font-size="11" font-weight="700" fill="#ffffff">FACTORY METHOD PATTERN</text>
+
+  <g transform="translate(510, 295)">
+    <rect x="0" y="0" width="400" height="130" rx="6" fill="#ffffff" stroke="#fed7aa" stroke-width="1.2"/>
+    <text x="14" y="24" font-size="13" font-weight="700" fill="#9a3412">get_database() &amp; db()</text>
+    <text x="14" y="44" font-size="11" fill="#431407">1. Centralizes SQLite connection creation</text>
+    <text x="14" y="62" font-size="11" fill="#431407">2. Automatically sets row_factory = sqlite3.Row</text>
+    <text x="14" y="80" font-size="11" fill="#431407">3. Manages auto-commit and safe con.close()</text>
+    <text x="14" y="105" font-size="11" font-weight="600" fill="#c2410c">➔ Encapsulates object creation from callers</text>
+  </g>
+
+  <!-- Connector from Factory to Singleton Database -->
+  <path d="M 710 440 L 710 475 L 475 475 L 475 495" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
+  <text x="580" y="470" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">Points directly to single file</text>
+
+  <!-- ================= BOTTOM: SINGLETON PATTERN ================= -->
+  <rect x="25" y="500" width="900" height="160" rx="12" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5" filter="url(#shadow2)"/>
+  <rect x="40" y="512" width="180" height="22" rx="4" fill="#7e22ce"/>
+  <text x="48" y="527" font-size="11" font-weight="700" fill="#ffffff">SINGLETON PATTERN</text>
+
+  <g transform="translate(45, 545)">
+    <!-- Singleton Component 1 -->
+    <rect x="0" y="0" width="410" height="100" rx="8" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.2"/>
+    <rect x="0" y="0" width="410" height="5" rx="2" fill="#7e22ce"/>
+    <text x="14" y="25" font-size="13" font-weight="700" fill="#581c87">1. Central SQLite Database Instance (etis.db)</text>
+    <text x="14" y="46" font-size="11" fill="#3b0764">• Exactly ONE physical database file on the server</text>
+    <text x="14" y="64" font-size="11" fill="#3b0764">• Single Source of Truth for subjects, halls, teachers &amp; users</text>
+    <text x="14" y="84" font-size="11" font-weight="600" fill="#7e22ce">Prevents conflicting or out-of-sync multi-database states</text>
+
+    <!-- Singleton Component 2 -->
+    <rect x="440" y="0" width="410" height="100" rx="8" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.2"/>
+    <rect x="440" y="0" width="410" height="5" rx="2" fill="#7e22ce"/>
+    <text x="454" y="25" font-size="13" font-weight="700" fill="#581c87">2. Central Application Instance (app = FastAPI())</text>
+    <text x="454" y="46" font-size="11" fill="#3b0764">• Exactly ONE backend process listening on port 8000</text>
+    <text x="454" y="64" font-size="11" fill="#3b0764">• Global CORS policy and router registry</text>
+    <text x="454" y="84" font-size="11" font-weight="600" fill="#7e22ce">All frontend components connect to this single instance</text>
+  </g>
+</svg>
+  </div>
+
+  <div class="highlight-box">
+    <b>Key Takeaway for Exam / Viva Evaluation:</b><br/>
+    • <b>System Architectural Pattern:</b> Layered Architecture (Presentation ➔ Business ➔ Data).<br/>
+    • <b>Creational Design Patterns:</b> <b>Singleton Pattern</b> (Single Shared SQLite Database &amp; FastAPI Application) and <b>Factory Method</b> (Connection instantiation via <code>get_database()</code>).<br/>
+    • <b>Behavioral Design Pattern:</b> <b>Strategy Pattern</b> (Anti-cheating interleaved seating algorithm vs sequential allocation).
+  </div>
+
+</div>
+</body>
+</html>
