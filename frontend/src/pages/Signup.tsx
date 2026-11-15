@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import examBg from "../assets/auth-bg-exam.jpg";
 import studyBg from "../assets/auth-bg-study.png";
-
 function Signup() {
   const navigate = useNavigate();
 
@@ -35,16 +34,27 @@ function Signup() {
       return;
     }
 
+    if (/\d/.test(trimmedFullName)) {
+      setError("Full name must only contain alphabet letters and spaces (numbers are not allowed).");
+      return;
+    }
+
+    const namePattern = /^[a-zA-Z\s.'-]+$/;
+    if (!namePattern.test(trimmedFullName) || trimmedFullName.length < 3) {
+      setError("Full name must be at least 3 characters and contain only alphabet letters.");
+      return;
+    }
+
     if (!trimmedRegNo) {
       setError("Please enter your registration number.");
       return;
     }
 
-    // Format: Session & Admission Year (e.g. F23, F24) - Program (e.g. BSSE) - Roll No (e.g. 011)
-    const regNoPattern = /^[A-Z]\d{2}-[A-Z]+-\d{3}$/;
+    // Format: Session & Admission Year (e.g. F23, SP24) - Program (e.g. BSSE) - Roll No (e.g. 011)
+    const regNoPattern = /^[A-Z]{1,3}\d{2}-[A-Z]+-\d{3}$/;
     if (!regNoPattern.test(trimmedRegNo)) {
       setError(
-        "Registration number must follow the format: F23-BSSE-011 (Admission Year - Program - Roll Number)."
+        "Registration number must follow the format: F23-BSSE-011 or SP24-BSSE-011 (Session & Year - Program - Roll Number)."
       );
       return;
     }
@@ -65,6 +75,11 @@ function Signup() {
 
     if (!password) {
       setError("Please enter your password.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
       return;
     }
 
@@ -244,6 +259,9 @@ function Signup() {
                   setFullName(event.target.value)
                 }
               />
+              <small style={{ color: "#686158", fontSize: "12px", marginTop: "5px" }}>
+                Only alphabet letters and spaces allowed (no numbers)
+              </small>
 
             </div>
 

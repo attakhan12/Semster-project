@@ -68,18 +68,62 @@ SEED_SECTIONS = [
 ]
 
 SEED_INVIGILATORS = [
-    ("Mr. Ahmed Raza", "Software Engineering", "Lecturer"),
-    ("Ms. Sana Iqbal", "Software Engineering", "Lecturer"),
-    ("Mr. Bilal Hussain", "Computer Science", "Assistant Professor"),
-    ("Ms. Ayesha Khan", "Computer Science", "Lecturer"),
-    ("Mr. Usman Tariq", "Mathematics", "Lecturer"),
-    ("Ms. Hina Malik", "Mathematics", "Assistant Professor"),
-    ("Mr. Farhan Ali", "English", "Lecturer"),
-    ("Ms. Maryam Shah", "English", "Lecturer"),
-    ("Mr. Kamran Butt", "Physics", "Lecturer"),
-    ("Ms. Rabia Noor", "Physics", "Assistant Professor"),
-    ("Mr. Imran Qureshi", "Islamiat / Pak. Studies", "Lecturer"),
-    ("Mr. Zahid Mehmood", "Administration", "Supervisor"),
+    ("Dr. Arif Jamal", "Programming Fundamentals (PF)", "Assistant Professor"),
+    ("Dr. Imran Daud", "Data Structures & Algorithms (DSA)", "Assistant Professor"),
+    ("Dr. Marya Zainab", "Discrete Structures", "Assistant Professor"),
+    ("Dr. Maryam Kausar", "Software Engineering, FYP-1", "Assistant Professor"),
+    ("Dr. Qurat ul Ain", "Operating Systems, OS Lab", "Assistant Professor"),
+    ("Dr. Sadia Rubab", "Analysis of Algorithms", "Assistant Professor"),
+    ("Dr. Umar", "Computer Architecture", "Assistant Professor"),
+    ("Dr. Shariq", "Programming Fundamentals, FYP-1", "Assistant Professor"),
+    ("Muhammad Athar Rafique", "Understanding of the Holy Quran-II", "Lecturer"),
+    ("Ms. Sehrish Bibi", "Data Structures & Algorithms (DSA)", "Lecturer"),
+    ("Ms. Aania Majeed", "Software Engineering, SQA Lab", "Lecturer"),
+    ("Ms. Nida Tasneem", "Software Engineering, Discrete Structures", "Lecturer"),
+    ("Ms. Waqar-un-Nisa", "Calculus-I", "Lecturer"),
+    ("Ms. Rabia Rauf", "Automata Theory", "Lecturer"),
+    ("Ms. Noushin Mazhar", "Data Structures & Algorithms, DSA Lab", "Lecturer"),
+    ("Ms. Amna Awais", "Cloud Computing, Computer Networks", "Lecturer"),
+    ("Ms. Rabiya Ghafoor", "Operating Systems, FYP-1", "Lecturer"),
+    ("Ms. Samreen Akhtar", "OOP, Programming Fundamentals Lab", "Lecturer"),
+    ("Ms. Maria", "Software Construction & Development (SCD), SCD Lab", "Lecturer"),
+    ("Ms. Alina Murad", "Data Science", "Lecturer"),
+    ("Ms. Musaffa Noor", "Operating Systems Lab", "Lab Instructor"),
+    ("Ms. Noor ul Ain", "ICT Lab", "Lab Instructor"),
+    ("Ms. Saba Khalil", "ICT Lab", "Lab Instructor"),
+    ("Ms. Durr-e-Shahwar", "Information Security, Computer Networks Lab", "Lecturer"),
+    ("Ms. Amna Shabbir Bukhari", "Applied Physics", "Lecturer"),
+    ("Ms. Ayesha Siddiqa", "Applied Physics", "Lecturer"),
+    ("Ms. Ayesha Waheed", "Operating Systems Lab", "Lab Instructor"),
+    ("Ms. Noor us Saba", "English-I, Technical & Business Writing", "Lecturer"),
+    ("Ms. Faiza Anwar", "Expository Writing", "Lecturer"),
+    ("Ms. Anam Malik", "Introduction to Management", "Lecturer"),
+    ("Ms. Saima Nazeer", "Introduction to Marketing", "Lecturer"),
+    ("Noorulain Anwar", "Introduction to Marketing", "Lecturer"),
+    ("Mr. Saqib Nazir", "Discrete Structures, Automata Theory", "Lecturer"),
+    ("Mr. Shujat Hussain", "Operating Systems", "Lecturer"),
+    ("Mr. Talha Ahmed", "Programming Fundamentals, Web Technologies Lab", "Lecturer"),
+    ("Mr. Sheraz Akram", "Web Technologies, DSA Lab", "Lecturer"),
+    ("Mr. Sherjeel Farooqi", "Programming Fundamentals, FYP-1", "Lecturer"),
+    ("Mr. Waqas", "Analysis of Algorithms, SCD Lab, SQA", "Lecturer"),
+    ("Mr. Arfan Akbar", "ICT, Artificial Intelligence Lab", "Lecturer"),
+    ("Mr. Tehseen Haider", "Artificial Intelligence, AI Lab", "Lecturer"),
+    ("Mr. Zeeshan Haider", "Operating Systems", "Lecturer"),
+    ("Mr. Mohsin Tanveer", "Mobile App Development, Mobile App Dev Lab", "Lecturer"),
+    ("Mr. M. Usman Khan", "Programming Fundamentals Lab", "Lab Instructor"),
+    ("Mr. M. Zahid", "DSA Lab, Operating Systems Lab", "Lab Instructor"),
+    ("Mr. M. Saad Amin", "Operating Systems Lab, OOP Lab", "Lab Instructor"),
+    ("Mr. Kafait Hussain", "Introduction to Management", "Lecturer"),
+    ("Mr. Zubair Mustafa", "Calculus-I, Linear Algebra", "Lecturer"),
+    ("Mr. M. Ahsan Arshad", "Artificial Intelligence Lab", "Lab Instructor"),
+    ("Mr. M. Ahsan Nawaz", "Mobile App Development Lab", "Lab Instructor"),
+    ("Aqib Shahzab", "Analysis of Algorithms, Operating Systems Lab", "Lecturer"),
+    ("Muhammad Awais", "Applied Physics Lab", "Lab Instructor"),
+    ("Noor-ul-Amin", "Understanding of the Holy Quran-II", "Lecturer"),
+    ("Ghulam Aisha", "Applied Physics Lab", "Lab Instructor"),
+    ("Faisal Khan", "Expository Writing", "Lecturer"),
+    ("Tatheer Zahra", "English-I", "Lecturer"),
+    ("Naila Shouket", "Foundation Math-1", "Lecturer"),
 ]
 
 
@@ -167,6 +211,17 @@ class InvigilatorIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     department: str = ""
     designation: str = ""
+
+
+class UpdateInvigilatorIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    department: Optional[str] = None
+    designation: Optional[str] = None
+
+
+class RenameInvigilatorIn(BaseModel):
+    old_name: str
+    new_name: str
 
 
 class SectionIn(BaseModel):
@@ -344,6 +399,42 @@ def add_invigilator(body: InvigilatorIn):
         return {"id": cur.lastrowid, **body.model_dump()}
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Invigilator already exists")
+
+
+@router.put("/invigilators/{inv_id}")
+def update_invigilator(inv_id: int, body: UpdateInvigilatorIn):
+    with db() as con:
+        inv = con.execute("SELECT * FROM invigilators WHERE id=?", (inv_id,)).fetchone()
+        if not inv:
+            raise HTTPException(404, "Teacher / Invigilator not found")
+        new_name = body.name.strip()
+        new_dept = body.department.strip() if body.department is not None else inv["department"]
+        new_desig = body.designation.strip() if body.designation is not None else inv["designation"]
+        try:
+            con.execute(
+                "UPDATE invigilators SET name=?, department=?, designation=? WHERE id=?",
+                (new_name, new_dept, new_desig, inv_id),
+            )
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "A teacher with this name already exists")
+    return {"id": inv_id, "name": new_name, "department": new_dept, "designation": new_desig}
+
+
+@router.post("/invigilators/rename")
+def rename_invigilator(body: RenameInvigilatorIn):
+    old_name = body.old_name.strip()
+    new_name = body.new_name.strip()
+    if not old_name or not new_name:
+        raise HTTPException(400, "Both old_name and new_name are required.")
+    with db() as con:
+        inv = con.execute("SELECT * FROM invigilators WHERE LOWER(name)=LOWER(?)", (old_name,)).fetchone()
+        if not inv:
+            raise HTTPException(404, f"Teacher '{old_name}' not found.")
+        try:
+            con.execute("UPDATE invigilators SET name=? WHERE id=?", (new_name, inv["id"]))
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, f"A teacher with name '{new_name}' already exists.")
+    return {"ok": True, "message": f"Renamed '{old_name}' to '{new_name}'", "id": inv["id"]}
 
 
 @router.delete("/invigilators/{inv_id}")

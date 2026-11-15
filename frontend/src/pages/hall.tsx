@@ -403,6 +403,21 @@ function HallForm({ hall, onClose, onSaved }: { hall: Hall | null; onClose: () =
     setSelInvigIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   }
 
+  async function renameTeacher(inv: Invigilator) {
+    const newName = window.prompt(`Change name for teacher "${inv.name}":`, inv.name);
+    if (!newName || !newName.trim() || newName.trim() === inv.name) return;
+    try {
+      await api(`/invigilators/${inv.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name: newName.trim(), department: inv.department, designation: inv.designation }),
+      });
+      const updated = await api<Invigilator[]>("/invigilators");
+      setAllInvigs(updated);
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) { setErr("Hall name is required."); return; }
@@ -683,10 +698,32 @@ function HallForm({ hall, onClose, onSaved }: { hall: Hall | null; onClose: () =
                 <label key={inv.id} className={`hl-invig-card ${selInvigIds.includes(inv.id) ? "selected" : ""}`}>
                   <input type="checkbox" hidden checked={selInvigIds.includes(inv.id)} onChange={() => toggleInvig(inv.id)} />
                   <span className="hl-invig-check">{selInvigIds.includes(inv.id) && <Icon d={I.check} size={12} />}</span>
-                  <div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <strong>{inv.name}</strong>
                     <em>{inv.designation} · {inv.department}</em>
                   </div>
+                  <button
+                    type="button"
+                    title="Change teacher name"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      renameTeacher(inv);
+                    }}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      padding: "4px 6px",
+                      borderRadius: "4px",
+                      opacity: 0.65,
+                      display: "flex",
+                      alignItems: "center",
+                      color: "inherit",
+                    }}
+                  >
+                    <Icon d={I.edit} size={14} />
+                  </button>
                 </label>
               ))}
             </div>
@@ -755,6 +792,21 @@ function SeatingModal({ hall, onClose }: { hall: Hall; onClose: () => void }) {
     } catch (e) { setErr((e as Error).message); }
   }
 
+  async function renameTeacher(inv: Invigilator) {
+    const newName = window.prompt(`Change name for teacher "${inv.name}":`, inv.name);
+    if (!newName || !newName.trim() || newName.trim() === inv.name) return;
+    try {
+      await api(`/invigilators/${inv.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name: newName.trim(), department: inv.department, designation: inv.designation }),
+      });
+      refresh();
+      api<Invigilator[]>("/invigilators").then(setAll).catch(() => {});
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
   const current  = data?.invigilators ?? [];
   const free     = all.filter(a => !current.some(c => c.id === a.id));
   const sections = data?.sections ?? [];
@@ -807,6 +859,27 @@ function SeatingModal({ hall, onClose }: { hall: Hall; onClose: () => void }) {
           {current.map(i => (
             <span key={i.id} className="hl-chip" title={`${i.designation} · ${i.department}`}>
               <b>{i.name}</b><em>{i.department}</em>
+              <button
+                type="button"
+                title="Change teacher name"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  renameTeacher(i);
+                }}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "0 3px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  color: "inherit",
+                  opacity: 0.7,
+                }}
+              >
+                <Icon d={I.edit} size={12} />
+              </button>
               <button onClick={() => saveInvigilators(current.filter(c => c.id !== i.id).map(c => c.id))} aria-label="Remove">×</button>
             </span>
           ))}

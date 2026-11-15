@@ -1,5 +1,6 @@
 
 import sqlite3
+import re
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -167,6 +168,54 @@ def health():
 
 @app.post("/api/signup")
 def signup(user: SignupData):
+    # Validation 1: Full Name
+    full_name = user.full_name.strip()
+    if not full_name:
+        return {"success": False, "message": "Please enter your full name."}
+    if any(char.isdigit() for char in full_name):
+        return {
+            "success": False,
+            "message": "Full name must only contain alphabet letters and spaces (numbers are not allowed)."
+        }
+    if len(full_name) < 3:
+        return {"success": False, "message": "Full name must be at least 3 characters long."}
+    if not re.match(r"^[a-zA-Z\s.'-]+$", full_name):
+        return {
+            "success": False,
+            "message": "Full name can only contain alphabet letters, dots, hyphens, and spaces."
+        }
+
+    # Validation 2: Registration Number (supports F23-BSSE-011, SP24-BSSE-011, etc.)
+    registration_no = user.registration_no.strip().upper()
+    if not registration_no:
+        return {"success": False, "message": "Please enter your registration number."}
+    if not re.match(r"^[A-Z]{1,3}\d{2}-[A-Z]+-\d{3}$", registration_no):
+        return {
+            "success": False,
+            "message": "Registration number must follow the format: F23-BSSE-011 (Session & Year - Program - Roll Number)."
+        }
+
+    # Validation 3: Email
+    email = user.email.strip().lower()
+    if not email:
+        return {"success": False, "message": "Please enter your email."}
+    if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
+        return {
+            "success": False,
+            "message": "Please enter a valid Gmail address ending with @gmail.com."
+        }
+
+    # Validation 4: Password
+    password = user.password
+    if not password:
+        return {"success": False, "message": "Please enter your password."}
+    if len(password) < 6:
+        return {"success": False, "message": "Password must be at least 6 characters long."}
+    if not re.search(r"[a-zA-Z]", password) or not re.search(r"[0-9]", password):
+        return {"success": False, "message": "Password must contain both alphabet letters and numbers."}
+    if not re.search(r"[A-Z]", password):
+        return {"success": False, "message": "Password must contain at least one uppercase letter (A-Z)."}
+
     connection = get_database()
 
     try:
@@ -184,10 +233,10 @@ def signup(user: SignupData):
             VALUES (?, ?, ?, ?, ?)
             """,
             (
-                user.full_name,
-                user.registration_no,
-                user.email,
-                hash_password(user.password),
+                full_name,
+                registration_no,
+                email,
+                hash_password(password),
                 user.role,
             )
         )

@@ -1,5 +1,7 @@
-
+from contextlib import contextmanager
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
+import sqlite3
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -7,10 +9,22 @@ from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/datesheet", tags=["Date Sheet"])
 
+DB_PATH = Path(__file__).resolve().parent / "etis.db"
 
-# Official Software Engineering semester catalogue.
-# Credits are stored as total credits (theory + practical).
-SUBJECTS = {
+
+@contextmanager
+def get_db():
+    con = sqlite3.connect(DB_PATH)
+    con.row_factory = sqlite3.Row
+    try:
+        yield con
+        con.commit()
+    finally:
+        con.close()
+
+
+# Default Software Engineering semester curriculum
+INITIAL_SUBJECTS = {
     1: [
         {"code": "SE-111", "title": "Programming Fundamentals", "credits": "4 (3 + 1)"},
         {"code": "SE-112", "title": "Application of Information & Communication Technologies (ICT)", "credits": "3 (2 + 1)"},
@@ -71,6 +85,83 @@ SUBJECTS = {
 }
 
 
+def init_subjects_db():
+    with get_db() as con:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS subjects (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                semester INTEGER NOT NULL CHECK(semester BETWEEN 1 AND 8),
+                code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                credits TEXT NOT NULL DEFAULT '3 (3 + 0)'
+            )
+            """
+        )
+        if not con.execute("SELECT 1 FROM subjects LIMIT 1").fetchone():
+            to_insert = []
+            for sem, courses in INITIAL_SUBJECTS.items():
+                for c in courses:
+                    to_insert.append((sem, c["code"], c["title"], c["credits"]))
+            con.executemany(
+                "INSERT INTO subjects (semester, code, title, credits) VALUES (?, ?, ?, ?)",
+                to_insert,
+            )
+
+
+init_subjects_db()
+
+
+def get_all_subjects() -> dict[int, list[dict]]:
+    """Fetch all subjects organized by semester from the SQLite database."""
+    with get_db() as con:
+        rows = con.execute("SELECT semester, code, title, credits FROM subjects ORDER BY semester, id").fetchall()
+
+    data: dict[int, list[dict]] = {s: [] for s in range(1, 9)}
+    for r in rows:
+        data.setdefault(r["semester"], []).append({
+            "code": r["code"],
+            "title": r["title"],
+            "credits": r["credits"],
+        })
+    return data
+
+
+class SubjectsDict(dict):
+    """Dynamic dict that automatically queries real-time subjects from SQLite."""
+    def __getitem__(self, key):
+        return get_all_subjects()[key]
+
+    def __iter__(self):
+        return iter(get_all_subjects())
+
+    def items(self):
+        return get_all_subjects().items()
+
+    def values(self):
+        return get_all_subjects().values()
+
+    def keys(self):
+        return get_all_subjects().keys()
+
+    def get(self, key, default=None):
+        return get_all_subjects().get(key, default)
+
+    def __contains__(self, key):
+        return key in get_all_subjects()
+
+
+# Backward-compatible SUBJECTS accessor connected to DB
+SUBJECTS = SubjectsDict()
+
+
+class SubjectCreate(BaseModel):
+    semester: int = Field(ge=1, le=8)
+    code: str = Field(min_length=2, max_length=20)
+    title: str = Field(min_length=2, max_length=120)
+    credits: str = "3 (3 + 0)"
+
+
 class DateSheetRequest(BaseModel):
     semesters: list[int] = Field(min_length=1)
     exam_type: Literal["Mid Term Exam", "Final Term Exam"] = "Mid Term Exam"
@@ -96,17 +187,64 @@ def next_exam_day(
 
 @router.get("/subjects")
 def get_subjects(semester: int):
-    if semester not in SUBJECTS:
+    if semester < 1 or semester > 8:
         raise HTTPException(status_code=400, detail="Semester must be between 1 and 8.")
 
-    return {"semester": semester, "subjects": SUBJECTS[semester]}
+    with get_db() as con:
+        rows = con.execute(
+            "SELECT code, title, credits FROM subjects WHERE semester = ? ORDER BY id",
+            (semester,),
+        ).fetchall()
+
+    return {"semester": semester, "subjects": [dict(r) for r in rows]}
+
+
+@router.post("/subjects", status_code=201)
+def add_subject(body: SubjectCreate):
+    code = body.code.strip().upper()
+    title = body.title.strip()
+    credits = body.credits.strip() or "3 (3 + 0)"
+
+    if not code or not title:
+        raise HTTPException(status_code=400, detail="Course code and title cannot be blank.")
+
+    with get_db() as con:
+        try:
+            cur = con.execute(
+                "INSERT INTO subjects (semester, code, title, credits) VALUES (?, ?, ?, ?)",
+                (body.semester, code, title, credits),
+            )
+            return {
+                "success": True,
+                "message": f"Subject '{title}' ({code}) added to Semester {body.semester} successfully.",
+                "subject": {
+                    "id": cur.lastrowid,
+                    "semester": body.semester,
+                    "code": code,
+                    "title": title,
+                    "credits": credits,
+                },
+            }
+        except sqlite3.IntegrityError:
+            raise HTTPException(status_code=409, detail=f"Subject with code '{code}' already exists.")
+
+
+@router.delete("/subjects/{code}")
+def delete_subject(code: str):
+    code = code.strip().upper()
+    with get_db() as con:
+        cur = con.execute("DELETE FROM subjects WHERE UPPER(code) = ?", (code,))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail=f"Subject with code '{code}' not found.")
+    return {"success": True, "message": f"Subject '{code}' deleted successfully."}
 
 
 @router.post("/generate")
 def generate_datesheet(request: DateSheetRequest):
+    all_subjects = get_all_subjects()
     semesters = sorted(set(request.semesters))
 
-    if any(semester not in SUBJECTS for semester in semesters):
+    if any(semester not in all_subjects for semester in semesters):
         raise HTTPException(status_code=400, detail="Select semesters from 1 to 8.")
 
     if request.end_date and request.end_date < request.start_date:
@@ -128,9 +266,8 @@ def generate_datesheet(request: DateSheetRequest):
     holidays = set(request.holidays)
     selected_courses: dict[int, list[dict]] = {}
 
-    # Optional course selections use course codes, not course titles.
     for semester in semesters:
-        available = SUBJECTS[semester]
+        available = all_subjects.get(semester, [])
         requested_codes = (request.subjects or {}).get(semester)
 
         if requested_codes is None:
@@ -145,7 +282,6 @@ def generate_datesheet(request: DateSheetRequest):
             selected_courses[semester] = chosen
 
     # Schedule one paper per selected semester on each exam day.
-    # The same calendar is shared across all selected semesters.
     remaining = {semester: list(courses) for semester, courses in selected_courses.items()}
     calendar_rows = []
     flat_datesheet = []
@@ -202,7 +338,6 @@ def generate_datesheet(request: DateSheetRequest):
 
         calendar_rows.append(row)
 
-        # Move to the next permitted exam date, respecting the selected gap.
         current_date += timedelta(days=request.study_gap_days + 1)
         current_date = next_exam_day(current_date, request.skip_sundays, holidays)
 

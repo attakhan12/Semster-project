@@ -13,6 +13,7 @@ import {
   Download,
   Printer,
   X,
+  Plus,
   CalendarCheck,
   Clock3,
   CalendarOff,
@@ -105,6 +106,88 @@ export default function DateSheet() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  /* Add Subject Modal State */
+  const [addSubjectOpen, setAddSubjectOpen] = useState(false);
+  const [newSubSem, setNewSubSem] = useState(1);
+  const [newSubCode, setNewSubCode] = useState("");
+  const [newSubTitle, setNewSubTitle] = useState("");
+  const [newSubCredits, setNewSubCredits] = useState("3 (3 + 0)");
+  const [addingSub, setAddingSub] = useState(false);
+  const [subError, setSubError] = useState("");
+
+  async function reloadAllCourses() {
+    setLoadingCourses(true);
+    try {
+      const results = await Promise.all(
+        ALL_SEMESTERS.map(async (semester) => {
+          const res = await fetch(`${API}/subjects?semester=${semester}`);
+          const data = await res.json();
+          return [semester, (data.subjects || []) as Course[]] as const;
+        })
+      );
+      const courseMap: Record<number, Course[]> = {};
+      for (const [semester, subjects] of results) {
+        courseMap[semester] = subjects;
+      }
+      setCoursesBySemester(courseMap);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingCourses(false);
+    }
+  }
+
+  async function handleAddSubject(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmedCode = newSubCode.trim().toUpperCase();
+    const trimmedTitle = newSubTitle.trim();
+    const trimmedCredits = newSubCredits.trim() || "3 (3 + 0)";
+
+    if (!trimmedCode || !trimmedTitle) {
+      setSubError("Course code and title cannot be blank.");
+      return;
+    }
+
+    setAddingSub(true);
+    setSubError("");
+
+    try {
+      const response = await fetch(`${API}/subjects`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          semester: Number(newSubSem),
+          code: trimmedCode,
+          title: trimmedTitle,
+          credits: trimmedCredits,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to add subject.");
+      }
+
+      await reloadAllCourses();
+
+      setSelectedCourses((previous) => ({
+        ...previous,
+        [newSubSem]: [...(previous[newSubSem] ?? []), trimmedCode],
+      }));
+
+      setNotice(`Subject "${trimmedTitle}" (${trimmedCode}) added to Semester ${newSubSem} successfully!`);
+      setNewSubCode("");
+      setNewSubTitle("");
+      setNewSubCredits("3 (3 + 0)");
+      setAddSubjectOpen(false);
+    } catch (err) {
+      setSubError(err instanceof Error ? err.message : "Failed to add subject.");
+    } finally {
+      setAddingSub(false);
+    }
+  }
 
   const allSelectedCourses = useMemo(
     () =>
@@ -404,8 +487,14 @@ export default function DateSheet() {
               <span>Datesheet</span>
             </a>
 
-            <a href="#halls" className="nav-item">
-              
+            <a
+              href="/halls"
+              className="nav-item"
+              onClick={(event) => {
+                event.preventDefault();
+                navigate("/halls");
+              }}
+            >
               <DoorOpen size={18} />
               <span>Halls</span>
             </a>
@@ -453,13 +542,25 @@ export default function DateSheet() {
 
         <div className="datesheet-toolbar">
           <span className="datesheet-pill">ETIS / EXAMINATION CELL</span>
-          <button
-            className="datesheet-light-button"
-            onClick={() => setModalOpen(true)}
-          >
-            <Sparkles size={15} />
-            Generate Exam Timetable
-          </button>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button
+              className="datesheet-light-button"
+              onClick={() => {
+                setSubError("");
+                setAddSubjectOpen(true);
+              }}
+            >
+              <Plus size={15} />
+              Add Subject
+            </button>
+            <button
+              className="datesheet-light-button"
+              onClick={() => setModalOpen(true)}
+            >
+              <Sparkles size={15} />
+              Generate Exam Timetable
+            </button>
+          </div>
         </div>
 
         <section className="official-heading">
@@ -834,6 +935,17 @@ export default function DateSheet() {
                     selected
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className="datesheet-light-button"
+                  style={{ padding: "5px 12px", fontSize: "13px" }}
+                  onClick={() => {
+                    setSubError("");
+                    setAddSubjectOpen(true);
+                  }}
+                >
+                  <Plus size={14} /> Add New Subject
+                </button>
               </div>
 
               {loadingCourses ? (
@@ -955,6 +1067,112 @@ export default function DateSheet() {
                 {loading ? "Generating timetable…" : "Generate Timetable"}
               </button>
             </div>
+          </section>
+        </div>
+      )}
+
+      {/* ───────────────── ADD NEW SUBJECT MODAL ───────────────── */}
+      {addSubjectOpen && (
+        <div
+          className="generator-overlay"
+          style={{ zIndex: 1200 }}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAddSubjectOpen(false);
+          }}
+        >
+          <section
+            className="generator-modal"
+            style={{ maxWidth: 520 }}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="generator-modal-header">
+              <div>
+                <p className="datesheet-eyebrow">ETIS · CURRICULUM</p>
+                <h2>Add New Subject</h2>
+                <p>Register a new course into the university database.</p>
+              </div>
+              <button
+                className="modal-close"
+                aria-label="Close"
+                onClick={() => setAddSubjectOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddSubject}>
+              <div className="generator-fields" style={{ gridTemplateColumns: "1fr" }}>
+                <label>
+                  Semester
+                  <select
+                    value={newSubSem}
+                    onChange={(e) => setNewSubSem(Number(e.target.value))}
+                  >
+                    {ALL_SEMESTERS.map((s) => (
+                      <option key={s} value={s}>
+                        Semester {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Course Code (e.g. SE-330)
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. SE-330"
+                    value={newSubCode}
+                    onChange={(e) => setNewSubCode(e.target.value.toUpperCase())}
+                  />
+                </label>
+
+                <label>
+                  Course Title
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. DevOps & Cloud Computing"
+                    value={newSubTitle}
+                    onChange={(e) => setNewSubTitle(e.target.value)}
+                  />
+                </label>
+
+                <label>
+                  Credit Hours
+                  <input
+                    type="text"
+                    placeholder="3 (2 + 1) or 3 (3 + 0)"
+                    value={newSubCredits}
+                    onChange={(e) => setNewSubCredits(e.target.value)}
+                  />
+                </label>
+              </div>
+
+              {subError && (
+                <div className="datesheet-alert error" style={{ margin: "14px 0 0" }}>
+                  {subError}
+                </div>
+              )}
+
+              <div className="generator-modal-footer" style={{ marginTop: 20 }}>
+                <button
+                  type="button"
+                  className="datesheet-light-button"
+                  onClick={() => setAddSubjectOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="datesheet-primary-button"
+                  disabled={addingSub}
+                >
+                  {addingSub ? "Saving…" : "Save Subject"}
+                </button>
+              </div>
+            </form>
           </section>
         </div>
       )}
