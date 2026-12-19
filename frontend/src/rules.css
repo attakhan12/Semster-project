@@ -1,0 +1,548 @@
+/* FRONTEND STYLES: Examination Rules and Regulations page.
+   Change-effect labels are included beside values that commonly need adjustment.
+*/
+
+.rl-page {
+  --rl-bg: #f7f4ed;
+  --rl-card: #ffffff;
+  --rl-ink: #211f1c;
+  --rl-muted: #686158;
+  --rl-line: #d9d3c7;
+  --rl-line-soft: #ece7dc;
+  --rl-green: #174b3d;
+  --rl-green-dark: #11382e;
+  --rl-green-soft: #e3f0e9;
+  --rl-red: #b3392b;
+  --rl-red-soft: #fbeae8;
+  --rl-amber: #9a5b13;
+  --rl-amber-soft: #fdf2e2;
+  --rl-radius: 15px;
+
+  color: var(--rl-ink);
+  padding-bottom: 40px;
+}
+
+.rl-page * {
+  box-sizing: border-box;
+}
+
+/* ──── Hero ──── */
+.rl-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.rl-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rl-green);
+}
+
+.rl-hero h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+  color: var(--rl-ink);
+}
+
+.rl-hero p {
+  margin: 0;
+  max-width: 640px;
+  color: var(--rl-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.rl-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rl-btn {
+  border: 1px solid var(--rl-line);
+  background: #ffffff;
+  color: var(--rl-ink);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+
+.rl-btn:hover {
+  border-color: var(--rl-green);
+  color: var(--rl-green);
+}
+
+.rl-btn.primary {
+  background: var(--rl-green);
+  border-color: var(--rl-green);
+  color: #ffffff;
+}
+
+.rl-btn.primary:hover {
+  background: var(--rl-green-dark);
+  color: #ffffff;
+}
+
+/* ──── Stats Row ──── */
+.rl-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.rl-stat {
+  background: var(--rl-card);
+  border: 1px solid var(--rl-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(33, 31, 28, 0.03);
+}
+
+.rl-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rl-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rl-stat-value {
+  margin-top: 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--rl-ink);
+}
+
+.rl-stat-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--rl-muted);
+}
+
+/* ──── Toolbar (Filter + Search) ──── */
+.rl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.rl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: #e8e3d8;
+  border-radius: 11px;
+}
+
+.rl-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rl-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rl-tabs button.on {
+  background: #ffffff;
+  color: var(--rl-green);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.rl-search {
+  position: relative;
+  min-width: 260px;
+  flex: 0 1 320px;
+}
+
+.rl-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--rl-muted);
+  pointer-events: none;
+}
+
+.rl-search input {
+  width: 100%;
+  padding: 9px 13px 9px 36px;
+  border: 1px solid var(--rl-line);
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 13.5px;
+  color: var(--rl-ink);
+}
+
+.rl-search input:focus {
+  outline: none;
+  border-color: var(--rl-green);
+  box-shadow: 0 0 0 3px rgba(23, 75, 61, 0.1);
+}
+
+/* ──── Error / Notice ──── */
+.rl-banner {
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+  background: rgba(179, 57, 43, 0.08);
+  color: var(--rl-red);
+  border: 1px solid rgba(179, 57, 43, 0.2);
+}
+
+/* ──── Rules Grid ──── */
+.rl-grid {
+  /* Change repeat(2, ...) to repeat(3, ...) for three rule cards per row,
+     or to 1fr for one card per row. */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rl-card {
+  background: var(--rl-card);
+  border: 1px solid var(--rl-line);
+  border-radius: var(--rl-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(33, 31, 28, 0.03);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.rl-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--rl-green);
+  box-shadow: 0 8px 22px rgba(23, 75, 61, 0.09);
+}
+
+.rl-card.inactive {
+  opacity: 0.62;
+  background: #faf8f4;
+}
+
+.rl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rl-badges {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.rl-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--rl-green-soft);
+  color: var(--rl-green);
+}
+
+.rl-sev {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.rl-sev.Mandatory {
+  background: var(--rl-green-soft);
+  color: var(--rl-green);
+}
+
+.rl-sev.Strict {
+  background: var(--rl-red-soft);
+  color: var(--rl-red);
+}
+
+.rl-sev.Advisory {
+  background: var(--rl-amber-soft);
+  color: var(--rl-amber);
+}
+
+.rl-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rl-icon-btn {
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--rl-line-soft);
+  background: #fcfbf8;
+  color: var(--rl-muted);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rl-icon-btn:hover {
+  border-color: var(--rl-green);
+  color: var(--rl-green);
+  background: var(--rl-green-soft);
+}
+
+.rl-icon-btn.danger:hover {
+  border-color: var(--rl-red);
+  color: var(--rl-red);
+  background: var(--rl-red-soft);
+}
+
+.rl-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--rl-ink);
+  line-height: 1.35;
+}
+
+.rl-card p {
+  margin: 0;
+  font-size: 13.8px;
+  color: var(--rl-muted);
+  line-height: 1.58;
+  flex: 1;
+}
+
+.rl-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rl-line-soft);
+  font-size: 12px;
+  color: var(--rl-muted);
+}
+
+.rl-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rl-chip {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #f2eee5;
+  color: #4b453e;
+  font-weight: 600;
+}
+
+.rl-toggle {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--rl-green);
+}
+
+.rl-toggle.off {
+  color: var(--rl-muted);
+}
+
+/* ──── Quick Navigation Footer ──── */
+.rl-links {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rl-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--rl-line);
+  background: #fbfaf6;
+  color: var(--rl-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rl-link-pill:hover {
+  border-color: var(--rl-green);
+  background: var(--rl-green-soft);
+  color: var(--rl-green);
+}
+
+/* ──── Modal ──── */
+.rl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 15, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.rl-modal {
+  width: 100%;
+  max-width: 540px;
+  background: #ffffff;
+  border: 1px solid var(--rl-line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.rl-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.rl-modal-head h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.rl-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rl-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 13px;
+}
+
+.rl-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #34312c;
+  margin-bottom: 5px;
+}
+
+.rl-field input,
+.rl-field select,
+.rl-field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--rl-line);
+  border-radius: 9px;
+  background: #fcfbf8;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--rl-ink);
+}
+
+.rl-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.rl-field input:focus,
+.rl-field select:focus,
+.rl-field textarea:focus {
+  outline: none;
+  border-color: var(--rl-green);
+  background: #ffffff;
+}
+
+.rl-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rl-empty {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border: 1px dashed var(--rl-line);
+  border-radius: 14px;
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--rl-muted);
+}
+
+@media (max-width: 980px) {
+  /* Change 980px to make the rule grid switch to one column sooner/later.
+     Change 980px in both places to keep responsive behavior consistent. */
+  .rl-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Change 600px to adjust when the page uses a one-column mobile layout. */
+  .rl-stats,
+  .rl-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  /* Change or remove a selector here to include/exclude that element when printing.
+     display: none !important means the selector is omitted from the printed Rules page. */
+  .sidebar,
+  .top-bar,
+  .rl-hero-actions,
+  .rl-toolbar,
+  .rl-actions,
+  .rl-toggle,
+  .rl-links {
+    display: none !important;
+  }
+  .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

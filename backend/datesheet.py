@@ -239,6 +239,7 @@ def delete_subject(code: str):
     return {"success": True, "message": f"Subject '{code}' deleted successfully."}
 
 
+
 @router.post("/generate")
 def generate_datesheet(request: DateSheetRequest):
     all_subjects = get_all_subjects()

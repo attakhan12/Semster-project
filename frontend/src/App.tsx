@@ -13,6 +13,8 @@ import Dashboard from "./pages/dashboard";
 import DateSheet from "./pages/datesheet";
 
 import HallPage from "./pages/hall";
+import ContactPage from "./pages/contact";
+import RulesPage from "./pages/rules";
 
 function App() {
   return (
@@ -43,6 +45,8 @@ function App() {
           element={<DateSheet />}
         />
         <Route path="/halls" element={<HallPage />} />
+        <Route path="/rules" element={<RulesPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         {/* Redirect unknown URLs to the login page */}
         <Route
           path="*"
