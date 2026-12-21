@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import examBg from "../assets/auth-bg-exam.jpg";
+import { apiUrl } from "../config/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export default function Login() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/login",
+        apiUrl("/api/login"),
         {
           method: "POST",
           headers: {

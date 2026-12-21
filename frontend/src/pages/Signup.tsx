@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import examBg from "../assets/auth-bg-exam.jpg";
 import studyBg from "../assets/auth-bg-study.png";
+import { apiUrl } from "../config/api";
 function Signup() {
   const navigate = useNavigate();
 
@@ -118,7 +119,7 @@ function Signup() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/signup",
+        apiUrl("/api/signup"),
         {
           method: "POST",
 

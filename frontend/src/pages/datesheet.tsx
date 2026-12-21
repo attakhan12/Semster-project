@@ -22,8 +22,9 @@ import {
   Trash2,
 } from "lucide-react";
 import "../datesheet.css";
+import { apiUrl } from "../config/api";
 
-const API = "http://127.0.0.1:8000/api/datesheet";
+const API = apiUrl("/api/datesheet");
 
 type Course = {
   code: string;
