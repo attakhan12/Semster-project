@@ -538,11 +538,38 @@
   .rl-toolbar,
   .rl-actions,
   .rl-toggle,
-  .rl-links {
+  .rl-links,
+  .rl-modal-backdrop {
     display: none !important;
   }
-  .main-content {
+  .dashboard {
+    display: block !important;
+    background: #ffffff !important;
+    min-height: auto !important;
+  }
+  .main-content.rl-page {
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rl-page,
+  .rl-page * {
+    visibility: visible !important;
+  }
+  .rl-stats {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .rl-stat,
+  .rl-card {
+    box-shadow: none !important;
+    border-color: #cccccc !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .rl-card.inactive {
+    opacity: 0.75;
   }
 }

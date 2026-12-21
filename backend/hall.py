@@ -468,6 +468,108 @@ def generate(body: GenerateIn):
     return {"day": plan["day"], "unseated": plan.get("unseated", [])}
 
 
+class AutoAssignDutiesIn(BaseModel):
+    date: Optional[str] = None
+
+
+@router.get("/duties")
+def get_duties_roster(date: Optional[str] = Query(None)):
+    """Return full daily invigilation duty roster, hall requirements, and faculty duty loads."""
+    day = _day(date)
+    plan = get_plan(day)
+
+    with db() as con:
+        halls = [dict(r) for r in con.execute("SELECT * FROM halls ORDER BY id")]
+        invs = [dict(r) for r in con.execute("SELECT * FROM invigilators WHERE active=1 ORDER BY name")]
+        plan_rows = con.execute("SELECT day, payload FROM plans ORDER BY day").fetchall()
+
+    inv_by_id = {inv["id"]: inv for inv in invs}
+    total_load: dict[int, int] = {}
+    scheduled_dates: list[str] = []
+    for r in plan_rows:
+        scheduled_dates.append(r["day"])
+        p = json.loads(r["payload"])
+        for h_data in p.get("halls", {}).values():
+            for inv_id in h_data.get("invigilators", []):
+                total_load[inv_id] = total_load.get(inv_id, 0) + 1
+
+    assigned_today: dict[int, tuple[int, str]] = {}
+    halls_out = []
+    for hall in halls:
+        hid_str = str(hall["id"])
+        h_data = plan.get("halls", {}).get(hid_str, {})
+        inv_ids = [i for i in h_data.get("invigilators", []) if i in inv_by_id]
+        for inv_id in inv_ids:
+            assigned_today[inv_id] = (hall["id"], hall["name"])
+
+        cfg = {}
+        try:
+            cfg = json.loads(hall["config"]) if hall.get("config") else {}
+        except Exception:
+            cfg = {}
+
+        halls_out.append({
+            "id": hall["id"],
+            "name": hall["name"],
+            "building": hall["building"],
+            "kind": hall["kind"],
+            "capacity": hall["capacity"],
+            "students": h_data.get("students", 0),
+            "required": h_data.get("required", 0),
+            "invigilators": [inv_by_id[i] for i in inv_ids],
+            "exam_name": h_data.get("exam_name", cfg.get("exam_name", "Final Term Exam")),
+            "exam_subject": h_data.get("exam_subject", cfg.get("exam_subject", "")),
+        })
+
+    invs_out = []
+    for inv in invs:
+        assigned = assigned_today.get(inv["id"])
+        invs_out.append({
+            **inv,
+            "total_duties": total_load.get(inv["id"], 0),
+            "assigned_hall_id": assigned[0] if assigned else None,
+            "assigned_hall_name": assigned[1] if assigned else None,
+        })
+
+    return {
+        "date": day,
+        "halls": halls_out,
+        "invigilators": invs_out,
+        "scheduled_dates": scheduled_dates,
+    }
+
+
+@router.post("/duties/auto-assign")
+def auto_assign_duties(body: AutoAssignDutiesIn):
+    """Auto-assign invigilators to halls for a date based on 1:30 ratio and balanced load, keeping seating intact."""
+    day = _day(body.date)
+    plan = get_plan(day)
+    load = _invigilator_load(day)
+
+    with db() as con:
+        halls = [dict(r) for r in con.execute("SELECT * FROM halls ORDER BY id")]
+        invs = [dict(r) for r in con.execute("SELECT * FROM invigilators WHERE active=1 ORDER BY id")]
+
+    rng = random.Random()
+    order = sorted(invs, key=lambda i: (load.get(i["id"], 0), rng.random()))
+    taken: set[int] = set()
+
+    for hall in halls:
+        hid_str = str(hall["id"])
+        h_data = plan.get("halls", {}).get(hid_str)
+        if not h_data:
+            continue
+        need = h_data.get("required", 0)
+        chosen = [i["id"] for i in order if i["id"] not in taken][:need]
+        taken.update(chosen)
+        h_data["invigilators"] = chosen
+
+    with db() as con:
+        con.execute("INSERT OR REPLACE INTO plans(day,payload) VALUES(?,?)", (day, json.dumps(plan)))
+
+    return {"ok": True, "date": day}
+
+
 @router.get("")
 def list_halls():
     with db() as con:

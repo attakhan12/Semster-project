@@ -112,6 +112,25 @@ def init_subjects_db():
 init_subjects_db()
 
 
+def init_repeaters_db():
+    with get_db() as con:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS repeaters (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                semester INTEGER NOT NULL CHECK(semester BETWEEN 1 AND 8),
+                course_code TEXT NOT NULL,
+                batch_label TEXT NOT NULL,
+                student_count INTEGER NOT NULL DEFAULT 1 CHECK(student_count >= 1),
+                roll_numbers TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+
+
+init_repeaters_db()
+
+
 def get_all_subjects() -> dict[int, list[dict]]:
     """Fetch all subjects organized by semester from the SQLite database."""
     with get_db() as con:
@@ -160,6 +179,31 @@ class SubjectCreate(BaseModel):
     code: str = Field(min_length=2, max_length=20)
     title: str = Field(min_length=2, max_length=120)
     credits: str = "3 (3 + 0)"
+
+
+class RepeaterCreate(BaseModel):
+    semester: int = Field(ge=1, le=8)
+    course_code: str = Field(min_length=2, max_length=20)
+    batch_label: str = Field(min_length=2, max_length=80)
+    student_count: int = Field(default=1, ge=1, le=500)
+    roll_numbers: str = Field(default="", max_length=300)
+
+
+def get_all_repeaters(semester: int | None = None) -> list[dict]:
+    """Fetch repeater entries from the SQLite database."""
+    with get_db() as con:
+        if semester is not None:
+            rows = con.execute(
+                "SELECT id, semester, course_code, batch_label, student_count, roll_numbers "
+                "FROM repeaters WHERE semester = ? ORDER BY course_code, id",
+                (semester,),
+            ).fetchall()
+        else:
+            rows = con.execute(
+                "SELECT id, semester, course_code, batch_label, student_count, roll_numbers "
+                "FROM repeaters ORDER BY semester, course_code, id"
+            ).fetchall()
+    return [dict(r) for r in rows]
 
 
 class DateSheetRequest(BaseModel):
@@ -239,6 +283,65 @@ def delete_subject(code: str):
     return {"success": True, "message": f"Subject '{code}' deleted successfully."}
 
 
+@router.get("/repeaters")
+def list_repeaters(semester: int | None = None):
+    if semester is not None and (semester < 1 or semester > 8):
+        raise HTTPException(status_code=400, detail="Semester must be between 1 and 8.")
+    return {"repeaters": get_all_repeaters(semester)}
+
+
+@router.post("/repeaters", status_code=201)
+def add_repeater(body: RepeaterCreate):
+    course_code = body.course_code.strip().upper()
+    batch_label = body.batch_label.strip()
+    roll_numbers = body.roll_numbers.strip()
+
+    if not course_code or not batch_label:
+        raise HTTPException(status_code=400, detail="Course code and batch label cannot be blank.")
+
+    with get_db() as con:
+        subject_row = con.execute(
+            "SELECT code, title FROM subjects WHERE semester = ? AND UPPER(code) = ?",
+            (body.semester, course_code),
+        ).fetchone()
+        if not subject_row:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Course '{course_code}' was not found in Semester {body.semester}.",
+            )
+
+        cur = con.execute(
+            "INSERT INTO repeaters (semester, course_code, batch_label, student_count, roll_numbers) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (body.semester, subject_row["code"], batch_label, body.student_count, roll_numbers),
+        )
+
+    return {
+        "success": True,
+        "message": (
+            f"Added {body.student_count} repeater(s) ({batch_label}) to "
+            f"Semester {body.semester} · {subject_row['code']}."
+        ),
+        "repeater": {
+            "id": cur.lastrowid,
+            "semester": body.semester,
+            "course_code": subject_row["code"],
+            "batch_label": batch_label,
+            "student_count": body.student_count,
+            "roll_numbers": roll_numbers,
+        },
+    }
+
+
+@router.delete("/repeaters/{repeater_id}")
+def delete_repeater(repeater_id: int):
+    with get_db() as con:
+        cur = con.execute("DELETE FROM repeaters WHERE id = ?", (repeater_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail=f"Repeater entry #{repeater_id} not found.")
+    return {"success": True, "message": "Repeater entry removed successfully."}
+
+
 
 @router.post("/generate")
 def generate_datesheet(request: DateSheetRequest):
@@ -282,6 +385,12 @@ def generate_datesheet(request: DateSheetRequest):
                 )
             selected_courses[semester] = chosen
 
+    # Load repeaters grouped by (semester, course_code).
+    repeaters_by_key: dict[tuple[int, str], list[dict]] = {}
+    for rep in get_all_repeaters():
+        key = (rep["semester"], rep["course_code"].upper())
+        repeaters_by_key.setdefault(key, []).append(rep)
+
     # Schedule one paper per selected semester on each exam day.
     remaining = {semester: list(courses) for semester, courses in selected_courses.items()}
     calendar_rows = []
@@ -322,6 +431,7 @@ def generate_datesheet(request: DateSheetRequest):
                 continue
 
             course = remaining[semester].pop(0)
+            matching_repeaters = repeaters_by_key.get((semester, course["code"].upper()), [])
             exam = {
                 "semester": semester,
                 "exam_type": request.exam_type,
@@ -333,6 +443,8 @@ def generate_datesheet(request: DateSheetRequest):
                 "start_time": exam_start_dt.strftime("%H:%M"),
                 "end_time": exam_end_dt.strftime("%H:%M"),
                 "duration_minutes": duration,
+                "repeaters": matching_repeaters,
+                "repeater_count": sum(r["student_count"] for r in matching_repeaters),
             }
             row["exams"][str(semester)] = exam
             flat_datesheet.append(exam)
@@ -352,6 +464,7 @@ def generate_datesheet(request: DateSheetRequest):
         "end_date": actual_end_date.isoformat(),
         "total_exam_days": len(calendar_rows),
         "total_papers": len(flat_datesheet),
+        "total_repeaters": sum(e["repeater_count"] for e in flat_datesheet),
         "duration_minutes": duration,
         "start_time": request.start_time,
         "calendar": calendar_rows,

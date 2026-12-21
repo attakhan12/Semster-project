@@ -18,6 +18,8 @@ import {
   CalendarCheck,
   Clock3,
   CalendarOff,
+  UserPlus,
+  Trash2,
 } from "lucide-react";
 import "../datesheet.css";
 
@@ -27,6 +29,15 @@ type Course = {
   code: string;
   title: string;
   credits: string;
+};
+
+type Repeater = {
+  id: number;
+  semester: number;
+  course_code: string;
+  batch_label: string;
+  student_count: number;
+  roll_numbers: string;
 };
 
 type Exam = {
@@ -40,6 +51,8 @@ type Exam = {
   start_time: string;
   end_time: string;
   duration_minutes: number;
+  repeaters?: Repeater[];
+  repeater_count?: number;
 };
 
 type CalendarRow = {
@@ -116,6 +129,103 @@ export default function DateSheet() {
   const [newSubCredits, setNewSubCredits] = useState("3 (3 + 0)");
   const [addingSub, setAddingSub] = useState(false);
   const [subError, setSubError] = useState("");
+
+  /* Repeaters State & Modal */
+  const [repeaters, setRepeaters] = useState<Repeater[]>([]);
+  const [repeaterModalOpen, setRepeaterModalOpen] = useState(false);
+  const [repSem, setRepSem] = useState(1);
+  const [repCourseCode, setRepCourseCode] = useState("");
+  const [repBatchLabel, setRepBatchLabel] = useState("");
+  const [repStudentCount, setRepStudentCount] = useState(1);
+  const [repRollNumbers, setRepRollNumbers] = useState("");
+  const [addingRep, setAddingRep] = useState(false);
+  const [repError, setRepError] = useState("");
+
+  async function reloadRepeaters() {
+    try {
+      const res = await fetch(`${API}/repeaters`);
+      if (!res.ok) return;
+      const data = await res.json();
+      setRepeaters((data.repeaters || []) as Repeater[]);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function openRepeaterModal(defaultSem = 1) {
+    setRepError("");
+    setRepSem(defaultSem);
+    const semCourses = coursesBySemester[defaultSem] ?? [];
+    setRepCourseCode(semCourses[0]?.code ?? "");
+    setRepeaterModalOpen(true);
+  }
+
+  async function handleAddRepeater(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmedBatch = repBatchLabel.trim();
+    const trimmedRolls = repRollNumbers.trim();
+    const count = Math.max(1, Number(repStudentCount) || 1);
+
+    if (!repCourseCode) {
+      setRepError("Select a course for the repeater students.");
+      return;
+    }
+    if (!trimmedBatch) {
+      setRepError("Enter a repeater batch or group label (e.g. BSSE-2024).");
+      return;
+    }
+
+    setAddingRep(true);
+    setRepError("");
+
+    try {
+      const response = await fetch(`${API}/repeaters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          semester: Number(repSem),
+          course_code: repCourseCode,
+          batch_label: trimmedBatch,
+          student_count: count,
+          roll_numbers: trimmedRolls,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to add repeater entry.");
+      }
+
+      await reloadRepeaters();
+      setNotice(
+        data.message ||
+          `Added ${count} repeater(s) (${trimmedBatch}) to Semester ${repSem} · ${repCourseCode}.`,
+      );
+      setRepBatchLabel("");
+      setRepStudentCount(1);
+      setRepRollNumbers("");
+    } catch (err) {
+      setRepError(err instanceof Error ? err.message : "Failed to add repeater.");
+    } finally {
+      setAddingRep(false);
+    }
+  }
+
+  async function handleDeleteRepeater(id: number) {
+    setRepError("");
+    try {
+      const response = await fetch(`${API}/repeaters/${id}`, {
+        method: "DELETE",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to remove repeater entry.");
+      }
+      await reloadRepeaters();
+      setNotice("Repeater entry removed.");
+    } catch (err) {
+      setRepError(err instanceof Error ? err.message : "Failed to remove repeater.");
+    }
+  }
 
   async function reloadAllCourses() {
     setLoadingCourses(true);
@@ -271,6 +381,7 @@ export default function DateSheet() {
     }
 
     void loadCourses();
+    void reloadRepeaters();
 
     return () => {
       cancelled = true;
@@ -543,7 +654,19 @@ export default function DateSheet() {
 
         <div className="datesheet-toolbar">
           <span className="datesheet-pill">ETIS / EXAMINATION CELL</span>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <button
+              className="datesheet-light-button"
+              onClick={() => openRepeaterModal(semesters[0] ?? 1)}
+            >
+              <UserPlus size={15} />
+              Add Repeaters
+              {repeaters.length > 0 && (
+                <span className="repeater-count-pill">
+                  {repeaters.reduce((sum, r) => sum + r.student_count, 0)}
+                </span>
+              )}
+            </button>
             <button
               className="datesheet-light-button"
               onClick={() => {
@@ -588,6 +711,12 @@ export default function DateSheet() {
             <span>
               <b>Exam days:</b> {calendar.length || "Not generated"}
             </span>
+            {repeaters.length > 0 && (
+              <span>
+                <b>Repeaters:</b>{" "}
+                {repeaters.reduce((sum, r) => sum + r.student_count, 0)} student(s)
+              </span>
+            )}
           </div>
         </section>
 
@@ -690,6 +819,18 @@ export default function DateSheet() {
 
                       {generatedSemesters.map((semester) => {
                         const exam = row.exams[String(semester)];
+                        const cellRepeaters = exam
+                          ? repeaters.filter(
+                              (r) =>
+                                r.semester === exam.semester &&
+                                r.course_code.toUpperCase() ===
+                                  exam.course_code.toUpperCase(),
+                            )
+                          : [];
+                        const totalCellRepeaters = cellRepeaters.reduce(
+                          (sum, r) => sum + r.student_count,
+                          0,
+                        );
 
                         return (
                           <td
@@ -704,6 +845,30 @@ export default function DateSheet() {
                                   {exam.start_time} – {exam.end_time}
                                 </small>
                                 <small>{exam.credit_hours} credits</small>
+                                {totalCellRepeaters > 0 && (
+                                  <div
+                                    className="exam-repeater-badge"
+                                    title={cellRepeaters
+                                      .map(
+                                        (r) =>
+                                          `${r.batch_label}: ${r.student_count}${
+                                            r.roll_numbers
+                                              ? ` (${r.roll_numbers})`
+                                              : ""
+                                          }`,
+                                      )
+                                      .join("; ")}
+                                  >
+                                    <span>
+                                      + {totalCellRepeaters} Repeater
+                                      {totalCellRepeaters > 1 ? "s" : ""} (
+                                      {cellRepeaters
+                                        .map((r) => r.batch_label)
+                                        .join(", ")}
+                                      )
+                                    </span>
+                                  </div>
+                                )}
                               </div>
                             ) : (
                               <span className="no-exam-label">—</span>
@@ -769,6 +934,48 @@ export default function DateSheet() {
             <p>
               <b>Duration:</b> {duration} minutes
             </p>
+          </div>
+
+          <div className="datesheet-info-card">
+            <div className="repeater-card-header">
+              <h3>Repeater Candidates</h3>
+              <button
+                type="button"
+                className="datesheet-light-button"
+                style={{ padding: "4px 10px", fontSize: "11px" }}
+                onClick={() => openRepeaterModal(semesters[0] ?? 1)}
+              >
+                <UserPlus size={13} /> Manage
+              </button>
+            </div>
+            {repeaters.length ? (
+              repeaters.map((rep) => {
+                const matchedExam = exams.find(
+                  (ex) =>
+                    ex.semester === rep.semester &&
+                    ex.course_code.toUpperCase() ===
+                      rep.course_code.toUpperCase(),
+                );
+                return (
+                  <p key={rep.id}>
+                    <b>
+                      Sem {rep.semester} · {rep.course_code}
+                    </b>{" "}
+                    — {rep.batch_label} ({rep.student_count} student
+                    {rep.student_count > 1 ? "s" : ""})
+                    {rep.roll_numbers ? ` [${rep.roll_numbers}]` : ""}
+                    {matchedExam
+                      ? ` · ${formatDate(matchedExam.exam_date)} (${matchedExam.start_time})`
+                      : ""}
+                  </p>
+                );
+              })
+            ) : (
+              <p>
+                No repeaters attached. Use "Add Repeaters" to assign repeaters
+                sitting with a semester's exam.
+              </p>
+            )}
           </div>
         </section>
       </main>
@@ -936,17 +1143,27 @@ export default function DateSheet() {
                     selected
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="datesheet-light-button"
-                  style={{ padding: "5px 12px", fontSize: "13px" }}
-                  onClick={() => {
-                    setSubError("");
-                    setAddSubjectOpen(true);
-                  }}
-                >
-                  <Plus size={14} /> Add New Subject
-                </button>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="datesheet-light-button"
+                    style={{ padding: "5px 12px", fontSize: "13px" }}
+                    onClick={() => openRepeaterModal(semesters[0] ?? 1)}
+                  >
+                    <UserPlus size={14} /> Add Repeaters
+                  </button>
+                  <button
+                    type="button"
+                    className="datesheet-light-button"
+                    style={{ padding: "5px 12px", fontSize: "13px" }}
+                    onClick={() => {
+                      setSubError("");
+                      setAddSubjectOpen(true);
+                    }}
+                  >
+                    <Plus size={14} /> Add New Subject
+                  </button>
+                </div>
               </div>
 
               {loadingCourses ? (
@@ -1174,6 +1391,194 @@ export default function DateSheet() {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {/* ───────────────── ADD / MANAGE REPEATERS MODAL ───────────────── */}
+      {repeaterModalOpen && (
+        <div
+          className="generator-overlay"
+          style={{ zIndex: 1200 }}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setRepeaterModalOpen(false);
+          }}
+        >
+          <section
+            className="generator-modal"
+            style={{ maxWidth: 600 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="repeater-modal-title"
+          >
+            <div className="generator-modal-header">
+              <div>
+                <p className="datesheet-eyebrow">ETIS · REPEATER STUDENTS</p>
+                <h2 id="repeater-modal-title">Add &amp; Manage Repeaters</h2>
+                <p>
+                  Assign repeater students who will take an exam alongside a
+                  regular semester&apos;s students (e.g. Semester 1).
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                aria-label="Close"
+                onClick={() => setRepeaterModalOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddRepeater}>
+              <div className="generator-fields">
+                <label>
+                  Sitting with Semester
+                  <select
+                    value={repSem}
+                    onChange={(e) => {
+                      const nextSem = Number(e.target.value);
+                      setRepSem(nextSem);
+                      const nextCourses = coursesBySemester[nextSem] ?? [];
+                      setRepCourseCode(nextCourses[0]?.code ?? "");
+                    }}
+                  >
+                    {ALL_SEMESTERS.map((s) => (
+                      <option key={s} value={s}>
+                        Semester {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Course / Subject
+                  <select
+                    value={repCourseCode}
+                    onChange={(e) => setRepCourseCode(e.target.value)}
+                    required
+                  >
+                    {(coursesBySemester[repSem] ?? []).map((course) => (
+                      <option key={course.code} value={course.code}>
+                        {course.code} — {course.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Repeater Batch / Group
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. BSSE-2024 or Fall-24"
+                    value={repBatchLabel}
+                    onChange={(e) => setRepBatchLabel(e.target.value)}
+                  />
+                </label>
+
+                <label>
+                  Number of Repeaters
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    required
+                    value={repStudentCount}
+                    onChange={(e) =>
+                      setRepStudentCount(Math.max(1, Number(e.target.value) || 1))
+                    }
+                  />
+                </label>
+              </div>
+
+              <label className="holiday-label" style={{ marginTop: 14 }}>
+                Roll Numbers / Notes (optional)
+                <input
+                  type="text"
+                  placeholder="e.g. SE-2024-012, SE-2024-019"
+                  value={repRollNumbers}
+                  onChange={(e) => setRepRollNumbers(e.target.value)}
+                />
+              </label>
+
+              {repError && (
+                <div
+                  className="datesheet-alert error"
+                  style={{ margin: "14px 0 0" }}
+                >
+                  {repError}
+                </div>
+              )}
+
+              <div
+                className="generator-modal-footer"
+                style={{ marginTop: 16, position: "static" }}
+              >
+                <button
+                  type="submit"
+                  className="datesheet-primary-button"
+                  disabled={addingRep || !(coursesBySemester[repSem]?.length)}
+                >
+                  <UserPlus size={15} />
+                  {addingRep ? "Adding…" : "Add Repeater Group"}
+                </button>
+              </div>
+            </form>
+
+            <div className="generator-section" style={{ marginTop: 20 }}>
+              <div className="course-select-heading">
+                <div>
+                  <h3>
+                    <Users size={17} /> Assigned Repeaters ({repeaters.length})
+                  </h3>
+                  <p>
+                    These repeaters appear on the combined timetable and summary.
+                  </p>
+                </div>
+              </div>
+
+              {repeaters.length === 0 ? (
+                <p className="repeater-empty-note">
+                  No repeaters added yet. Use the form above to add repeaters
+                  for any semester and course.
+                </p>
+              ) : (
+                <div className="repeater-list">
+                  {repeaters.map((rep) => (
+                    <div className="repeater-list-item" key={rep.id}>
+                      <div className="repeater-list-info">
+                        <strong>
+                          Semester {rep.semester} · {rep.course_code}
+                        </strong>
+                        <span>
+                          {rep.batch_label} — {rep.student_count} student
+                          {rep.student_count > 1 ? "s" : ""}
+                          {rep.roll_numbers ? ` (${rep.roll_numbers})` : ""}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="repeater-delete-button"
+                        aria-label={`Remove ${rep.batch_label}`}
+                        onClick={() => handleDeleteRepeater(rep.id)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="generator-modal-footer" style={{ marginTop: 16 }}>
+              <button
+                type="button"
+                className="datesheet-light-button"
+                onClick={() => setRepeaterModalOpen(false)}
+              >
+                Done
+              </button>
+            </div>
           </section>
         </div>
       )}

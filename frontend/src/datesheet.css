@@ -479,7 +479,7 @@
 /* Print only the examination content */
 
 @media print {
-  body * {
+  .datesheet-shell * {
     visibility: hidden !important;
   }
 
@@ -861,6 +861,106 @@
   font-size: 14px;
 }
 
+/* Repeater badges and management list */
+.repeater-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #174b3d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.exam-repeater-badge {
+  margin-top: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #f5edd9;
+  border: 1px solid #dfc996;
+  color: #6b4e13;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.repeater-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.repeater-card-header h3 {
+  margin: 0;
+}
+
+.repeater-empty-note {
+  color: #65746a;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.repeater-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.repeater-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f7f4ec;
+  border: 1px solid #e3e0d4;
+}
+
+.repeater-list-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.repeater-list-info strong {
+  font-size: 12px;
+  color: #203d31;
+}
+
+.repeater-list-info span {
+  font-size: 11px;
+  color: #5f6d62;
+  overflow-wrap: anywhere;
+}
+
+.repeater-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid #e2c7c7;
+  background: #fff8f8;
+  color: #9e2d2d;
+}
+
+.repeater-delete-button:hover {
+  background: #fbe8e8;
+}
+
 /* Keep alerts readable for longer backend validation messages. */
 .datesheet-alert {
   overflow-wrap: anywhere;
@@ -940,7 +1040,7 @@
 
 /* Print the timetable without the navigation or generator. */
 @media print {
-  body * {
+  .datesheet-shell * {
     visibility: hidden !important;
   }
 
@@ -1021,6 +1121,13 @@
   .calendar-exam span,
   .calendar-exam small {
     font-size: 8px;
+  }
+
+  .exam-repeater-badge {
+    font-size: 7px;
+    padding: 2px 4px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .datesheet-lower-grid {

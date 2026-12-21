@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from hall import router as hall_router
 from datesheet import router as datesheet_router
 from rules import router as rules_router
+from students import router as students_router
 
 
 import hashlib
@@ -416,6 +417,9 @@ app.include_router(hall_router)
 
 
 app.include_router(rules_router)
+
+
+app.include_router(students_router)
 
 
 # =========================================================

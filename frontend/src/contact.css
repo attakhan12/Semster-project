@@ -1,12 +1,6 @@
-/* FRONTEND STYLES: Contact page and ETIS FAQ chatbot.
-   Each label below identifies a design setting that can be changed safely.
-   Example: replace a variable value to restyle the whole page, or replace
-   a fixed-size value to change only the related component.
-*/
+/* FRONTEND STYLES: Contact page & ETIS FAQ Chatbot styles. */
 
 .ct-page {
-  /* Change these theme variables to update the shared Contact-page palette.
-     If changed to another color, text and borders using the variable update too. */
   --ct-bg: #f7f4ed;
   --ct-card: #ffffff;
   --ct-ink: #211f1c;
@@ -61,8 +55,6 @@
 
 /* ──── Main 2-column grid ──── */
 .ct-layout {
-  /* Change 1.05fr / 0.95fr to make one column wider (for example 1.4fr / 0.6fr).
-     If 360px is increased, the chatbot column needs more width before switching to one column. */
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
   gap: 22px;
@@ -289,8 +281,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  /* Change 670px to 600px/800px to make the chatbot shorter/taller.
-     Increasing this value increases the panel and message area; decreasing it may require more internal scrolling. */
   height: 670px;
   position: sticky;
   top: 20px;
@@ -405,7 +395,7 @@
   flex-direction: column;
   gap: 6px;
 }
-
+/* Individual menu item styles */
 .ct-menu-item {
   width: 100%;
   text-align: left;
@@ -422,13 +412,13 @@
   font-weight: 500;
   transition: all 0.15s ease;
 }
-
+/* Hover effect for menu items, excluding disabled ones */
 .ct-menu-item:hover:not(:disabled) {
   border-color: var(--ct-green);
-  background: var(--ct-green-soft);
+  background: #c3d4c0;
   transform: translateX(2px);
 }
-
+/* Disabled state for menu items */
 .ct-menu-item:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -656,8 +646,6 @@
 }
 
 @media (max-width: 1080px) {
-  /* Change 1080px to a larger breakpoint to stack the columns sooner,
-     or to a smaller breakpoint to keep the two-column layout on narrower screens. */
   .ct-layout {
     grid-template-columns: 1fr;
   }
@@ -668,7 +656,6 @@
 }
 
 @media (max-width: 640px) {
-  /* Change 640px to adjust when two-column information/form rows become single-column rows. */
   .ct-info-grid,
   .ct-form-row {
     grid-template-columns: 1fr;

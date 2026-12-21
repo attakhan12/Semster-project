@@ -1,0 +1,704 @@
+/* FRONTEND STYLES: Invigilation Duties & Faculty Roster page. */
+
+.dt-page {
+  --dt-bg: #f7f4ed;
+  --dt-card: #ffffff;
+  --dt-ink: #211f1c;
+  --dt-muted: #686158;
+  --dt-line: #d9d3c7;
+  --dt-line-soft: #ece7dc;
+  --dt-green: #174b3d;
+  --dt-green-dark: #11382e;
+  --dt-green-soft: #e3f0e9;
+  --dt-red: #b3392b;
+  --dt-red-soft: #fbeae8;
+  --dt-amber: #9a5b13;
+  --dt-amber-soft: #fdf2e2;
+  --dt-radius: 15px;
+
+  color: var(--dt-ink);
+  padding-bottom: 44px;
+}
+
+.dt-page * {
+  box-sizing: border-box;
+}
+
+/* ──── Hero ──── */
+.dt-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.dt-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dt-green);
+}
+
+.dt-hero h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+  color: var(--dt-ink);
+}
+
+.dt-hero p {
+  margin: 0;
+  max-width: 650px;
+  color: var(--dt-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.dt-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ──── Buttons ──── */
+.dt-btn {
+  border: 1px solid var(--dt-line);
+  background: #ffffff;
+  color: var(--dt-ink);
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+
+.dt-btn:hover:not(:disabled) {
+  border-color: var(--dt-green);
+  color: var(--dt-green);
+}
+
+.dt-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dt-btn.primary {
+  background: var(--dt-green);
+  border-color: var(--dt-green);
+  color: #ffffff;
+}
+
+.dt-btn.primary:hover:not(:disabled) {
+  background: var(--dt-green-dark);
+  color: #ffffff;
+}
+
+.dt-btn.subtle {
+  background: #f5f1e8;
+  border-color: transparent;
+}
+
+.dt-btn.subtle:hover:not(:disabled) {
+  background: #eae4d7;
+  color: var(--dt-ink);
+}
+
+/* ──── Alerts ──── */
+.dt-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  margin-bottom: 18px;
+}
+
+.dt-alert.error {
+  background: var(--dt-red-soft);
+  color: var(--dt-red);
+  border: 1px solid rgba(179, 57, 43, 0.25);
+}
+
+.dt-alert.success {
+  background: var(--dt-green-soft);
+  color: var(--dt-green);
+  border: 1px solid rgba(23, 75, 61, 0.22);
+}
+
+.dt-alert button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+}
+
+/* ──── Stats Grid ──── */
+.dt-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.dt-stat-card {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dt-stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dt-muted);
+}
+
+.dt-stat-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--dt-ink);
+  line-height: 1.1;
+}
+
+.dt-stat-sub {
+  font-size: 12.5px;
+  color: var(--dt-muted);
+}
+
+.dt-stat-sub.warn {
+  color: var(--dt-amber);
+  font-weight: 600;
+}
+
+.dt-stat-sub.ok {
+  color: var(--dt-green);
+  font-weight: 600;
+}
+
+/* ──── Controls Toolbar ──── */
+.dt-toolbar {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.dt-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: #ebe6da;
+  gap: 4px;
+}
+
+.dt-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--dt-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+
+.dt-tabs button.active {
+  background: #ffffff;
+  color: var(--dt-green);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.dt-date-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dt-date-bar label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dt-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dt-date-input {
+  border: 1px solid var(--dt-line);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: var(--dt-ink);
+  background: #fbfaf7;
+}
+
+.dt-date-input:focus {
+  outline: none;
+  border-color: var(--dt-green);
+}
+
+/* ──── Roster Grid ──── */
+.dt-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.dt-hall-card {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dt-hall-card:hover {
+  border-color: #c4bba8;
+  box-shadow: 0 6px 20px rgba(33, 31, 28, 0.05);
+}
+
+.dt-hall-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dt-hall-title {
+  margin: 0 0 3px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--dt-ink);
+}
+
+.dt-hall-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--dt-muted);
+}
+
+.dt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dt-badge.ok {
+  background: var(--dt-green-soft);
+  color: var(--dt-green);
+}
+
+.dt-badge.warn {
+  background: var(--dt-amber-soft);
+  color: var(--dt-amber);
+}
+
+.dt-badge.idle {
+  background: #f1ede4;
+  color: var(--dt-muted);
+}
+
+.dt-badge.kind {
+  background: #f4f1ea;
+  color: #4d473f;
+  border: 1px solid var(--dt-line-soft);
+}
+
+.dt-hall-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #faf8f3;
+  border: 1px solid var(--dt-line-soft);
+  font-size: 12.5px;
+  color: var(--dt-muted);
+}
+
+.dt-hall-meta strong {
+  color: var(--dt-ink);
+}
+
+/* ──── Assigned Invigilators List ──── */
+.dt-inv-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dt-muted);
+  margin-bottom: 8px;
+}
+
+.dt-inv-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dt-inv-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f7f4ed;
+  border: 1px solid var(--dt-line-soft);
+}
+
+.dt-inv-chip-info {
+  min-width: 0;
+}
+
+.dt-inv-chip-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+
+.dt-inv-chip-meta {
+  font-size: 12px;
+  color: var(--dt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-chip-remove {
+  border: 0;
+  background: transparent;
+  color: var(--dt-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.dt-chip-remove:hover {
+  background: var(--dt-red-soft);
+  color: var(--dt-red);
+}
+
+.dt-empty-inv {
+  font-size: 13px;
+  color: var(--dt-muted);
+  font-style: italic;
+  padding: 6px 0;
+}
+
+.dt-assign-row {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.dt-select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--dt-line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: #ffffff;
+  color: var(--dt-ink);
+}
+
+.dt-select:focus {
+  outline: none;
+  border-color: var(--dt-green);
+}
+
+/* ──── Faculty Directory ──── */
+.dt-dir-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dt-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 400px;
+}
+
+.dt-search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dt-muted);
+}
+
+.dt-search-input {
+  width: 100%;
+  border: 1px solid var(--dt-line);
+  border-radius: 10px;
+  padding: 9px 12px 9px 36px;
+  font-size: 13.5px;
+  background: #ffffff;
+  color: var(--dt-ink);
+}
+
+.dt-search-input:focus {
+  outline: none;
+  border-color: var(--dt-green);
+}
+
+.dt-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt-pill {
+  border: 1px solid var(--dt-line);
+  background: #ffffff;
+  color: var(--dt-muted);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dt-pill.active {
+  background: var(--dt-green);
+  border-color: var(--dt-green);
+  color: #ffffff;
+}
+
+.dt-table-card {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  overflow: hidden;
+}
+
+.dt-table-scroll {
+  overflow-x: auto;
+}
+
+.dt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.dt-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dt-muted);
+  background: #faf8f3;
+  border-bottom: 1px solid var(--dt-line-soft);
+}
+
+.dt-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dt-line-soft);
+  vertical-align: middle;
+}
+
+.dt-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dt-table tr:hover td {
+  background: #fcfbf8;
+}
+
+.dt-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.dt-icon-btn {
+  border: 1px solid var(--dt-line-soft);
+  background: #ffffff;
+  color: var(--dt-muted);
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  transition: all 0.15s ease;
+}
+
+.dt-icon-btn:hover {
+  border-color: var(--dt-green);
+  color: var(--dt-green);
+}
+
+.dt-icon-btn.danger:hover {
+  border-color: var(--dt-red);
+  color: var(--dt-red);
+  background: var(--dt-red-soft);
+}
+
+/* ──── Modal ──── */
+.dt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 22, 18, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.dt-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border: 1px solid var(--dt-line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.dt-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.dt-modal-head h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.dt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.dt-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dt-muted);
+}
+
+.dt-field input,
+.dt-field select {
+  border: 1px solid var(--dt-line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--dt-ink);
+  background: #fbfaf7;
+}
+
+.dt-field input:focus,
+.dt-field select:focus {
+  outline: none;
+  border-color: var(--dt-green);
+  background: #ffffff;
+}
+
+.dt-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ──── Responsive ──── */
+@media (max-width: 960px) {
+  .dt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dt-stats {
+    grid-template-columns: 1fr;
+  }
+  .dt-roster-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ──── Print ──── */
+@media print {
+  .sidebar,
+  .top-bar,
+  .dt-hero-actions,
+  .dt-toolbar,
+  .dt-assign-row,
+  .dt-chip-remove,
+  .dt-dir-controls,
+  .dt-row-actions {
+    display: none !important;
+  }
+  .dashboard {
+    display: block !important;
+  }
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .dt-hall-card,
+  .dt-stat-card,
+  .dt-table-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
