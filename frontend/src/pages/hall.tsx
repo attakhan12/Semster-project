@@ -166,6 +166,9 @@ export default function HallsPage() {
   const [error, setError]     = useState("");
   const [editing, setEditing] = useState<Hall | "new" | null>(null);
   const [open, setOpen]       = useState<Hall | null>(null);
+  const [publishDate, setPublishDate] = useState(today());
+  const [publishing, setPublishing] = useState(false);
+  const [publishNotice, setPublishNotice] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -189,6 +192,24 @@ export default function HallsPage() {
     catch (e) { alert((e as Error).message); }
   }
 
+  // Publish all hall seating plans for the chosen date to the Student Portal.
+  async function uploadSeatingToStudents() {
+    setPublishing(true);
+    setPublishNotice("");
+    setError("");
+    try {
+      const data = await api<{ success: boolean; message: string }>("/publish", {
+        method: "POST",
+        body: JSON.stringify({ date: publishDate }),
+      });
+      setPublishNotice(data.message || `Seating for ${publishDate} uploaded to Student Portal.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPublishing(false);
+    }
+  }
+
   return (
     <div className="dashboard">
       <Sidebar />
@@ -201,12 +222,52 @@ export default function HallsPage() {
 
         <div className="hl-page">
           {/* toolbar strip */}
-          <div className="datesheet-toolbar" style={{ margin: "0 0 16px" }}>
+          <div className="datesheet-toolbar" style={{ margin: "0 0 16px", flexWrap: "wrap", gap: 10 }}>
             <span className="datesheet-pill">ETIS / EXAMINATION CELL</span>
-            <button className="hl-btn hl-btn-primary" onClick={() => setEditing("new")}>
-              <Icon d={I.plus} size={15} /> Add Hall
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="date"
+                value={publishDate}
+                onChange={e => setPublishDate(e.target.value)}
+                aria-label="Exam date to upload"
+                style={{
+                  padding: "7px 10px",
+                  borderRadius: 8,
+                  border: "1px solid #d5cfc4",
+                  background: "#fbfaf6",
+                  fontSize: 13,
+                }}
+              />
+              <button
+                className="hl-btn hl-btn-primary"
+                onClick={uploadSeatingToStudents}
+                disabled={publishing}
+                title="Upload seating arrangement for this date to the Student Portal"
+              >
+                {publishing ? "Uploading..." : "Upload to Student Portal"}
+              </button>
+              <button className="hl-btn hl-btn-primary" onClick={() => setEditing("new")}>
+                <Icon d={I.plus} size={15} /> Add Hall
+              </button>
+            </div>
           </div>
+
+          {publishNotice && (
+            <div
+              style={{
+                background: "#e1f2ea",
+                color: "#174b3d",
+                border: "1px solid #b9decb",
+                borderRadius: 10,
+                padding: "10px 14px",
+                marginBottom: 14,
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {publishNotice}
+            </div>
+          )}
 
           {/* page header */}
           <section className="official-heading" style={{ marginBottom: 22, textAlign: "left", padding: "20px 24px" }}>

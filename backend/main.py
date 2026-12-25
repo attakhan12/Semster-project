@@ -149,6 +149,8 @@ class SignupData(BaseModel):
 class LoginData(BaseModel):
     email: str
     password: str
+    # Optional role guard ("student" or "faculty") used by separate login portals.
+    expected_role: str | None = None
 
 
 # =========================================================
@@ -197,25 +199,49 @@ def signup(user: SignupData):
             "message": "Full name can only contain alphabet letters, dots, hyphens, and spaces."
         }
 
-    # Validation 2: Registration Number (supports F23-BSSE-011, SP24-BSSE-011, etc.)
+    # Normalize & validate account role so faculty and student accounts stay strictly separated.
+    role = (user.role or "student").strip().lower()
+    if role not in ("student", "faculty", "admin"):
+        return {"success": False, "message": "Invalid account role specified."}
+
+    # Validation 2: Registration / Faculty ID
     registration_no = user.registration_no.strip().upper()
     if not registration_no:
-        return {"success": False, "message": "Please enter your registration number."}
-    if not re.match(r"^[A-Z]{1,3}\d{2}-[A-Z]+-\d{3}$", registration_no):
         return {
             "success": False,
-            "message": "Registration number must follow the format: F23-BSSE-011 (Session & Year - Program - Roll Number)."
+            "message": "Please enter your Faculty ID." if role == "faculty" else "Please enter your registration number.",
         }
+    if role == "student":
+        # Student format: F23-BSSE-011 / SP24-BSSE-011
+        if not re.match(r"^[A-Z]{1,3}\d{2}-[A-Z]+-\d{3}$", registration_no):
+            return {
+                "success": False,
+                "message": "Registration number must follow the format: F23-BSSE-011 (Session & Year - Program - Roll Number)."
+            }
+    else:
+        # Faculty format: e.g. FAC-001, EMP-102, FUI-SE-01 (letters, digits, hyphens, min 3 chars)
+        if not re.match(r"^[A-Z0-9-]{3,24}$", registration_no):
+            return {
+                "success": False,
+                "message": "Faculty ID must be 3–24 characters using letters, numbers, or hyphens (e.g. FAC-101)."
+            }
 
-    # Validation 3: Email
+    # Validation 3: Email (Students require Gmail; Faculty accept university or Gmail addresses)
     email = user.email.strip().lower()
     if not email:
         return {"success": False, "message": "Please enter your email."}
-    if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
-        return {
-            "success": False,
-            "message": "Please enter a valid Gmail address ending with @gmail.com."
-        }
+    if role == "student":
+        if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
+            return {
+                "success": False,
+                "message": "Students must register with a valid Gmail address ending with @gmail.com."
+            }
+    else:
+        if not re.match(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", email):
+            return {
+                "success": False,
+                "message": "Please enter a valid faculty email address."
+            }
 
     # Validation 4: Password
     password = user.password
@@ -249,7 +275,7 @@ def signup(user: SignupData):
                 registration_no,
                 email,
                 hash_password(password),
-                user.role,
+                role,
             )
         )
 
@@ -336,6 +362,21 @@ def login(user: LoginData):
             )
             connection.commit()
 
+        # Enforce portal separation when expected_role is supplied by Student/Faculty login pages.
+        account_role = (existing_user["role"] or "student").strip().lower()
+        if user.expected_role:
+            expected = user.expected_role.strip().lower()
+            if expected == "student" and account_role != "student":
+                return {
+                    "success": False,
+                    "message": "This is a Faculty/Admin account. Please sign in through the Faculty Login page."
+                }
+            if expected == "faculty" and account_role == "student":
+                return {
+                    "success": False,
+                    "message": "This is a Student account. Please sign in through the Student Portal Login page."
+                }
+
         return {
             "success": True,
             "message": "Login successful.",
@@ -344,7 +385,7 @@ def login(user: LoginData):
                 "full_name": existing_user["full_name"],
                 "registration_no": existing_user["registration_no"],
                 "email": existing_user["email"],
-                "role": existing_user["role"]
+                "role": account_role
             }
         }
 
@@ -445,11 +486,14 @@ from server import get_faq_answer
 
 # Change/add menu objects to change /api/contact/menu; frontend menu id strings are used as chatbot selections.
 FAQ_MENU_ITEMS = [
-    {"id": "1", "question": "What is the name of the student?"},
-    {"id": "2", "question": "What is the roll no?"},
-    {"id": "3", "question": "What semester can register?"},
-    {"id": "4", "question": "What is date sheet?"},
-    {"id": "5", "question": "Exit"},
+    {"id": "1", "question": "What is the latest published date sheet?"},
+    {"id": "2", "question": "How do I find my hall and seating plan?"},
+    {"id": "3", "question": "What are the examination rules?"},
+    {"id": "4", "question": "Tell me about Foundation University Islamabad (FUI)"},
+    {"id": "5", "question": "What is the admit card & reporting policy?"},
+    {"id": "6", "question": "How do I register / login (Student vs Faculty)?"},
+    {"id": "7", "question": "How can I contact the Examination Cell?"},
+    {"id": "8", "question": "Exit"},
 ]
 
 
@@ -503,33 +547,46 @@ def ask_contact_faq(payload: FaqRequest):
     return {"answer": get_faq_answer(question), "source": "server_module"}
 
 
+def _ensure_contact_messages_table(cursor) -> None:
+    """Create contact_messages table if missing and safely add status column for older DBs."""
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS contact_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            registration_no TEXT,
+            email TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    try:
+        cursor.execute("ALTER TABLE contact_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'Pending'")
+    except sqlite3.OperationalError:
+        pass
+
+
+class InquiryStatusUpdate(BaseModel):
+    status: str
+
+
 @app.post("/api/contact/message")
 def submit_contact_message(payload: ContactMessageRequest):
-    # Changing required fields below requires matching frontend validation and table columns.
+    """Store a new inquiry submitted from the Student Portal or Contact page."""
     if not payload.name.strip() or not payload.email.strip() or not payload.message.strip():
         return {"success": False, "message": "Name, email, and message are required."}
 
     connection = get_database()
     try:
         cursor = connection.cursor()
-        cursor.execute(
-            # Change table columns only with matching request fields and INSERT mapping.
-            """
-            CREATE TABLE IF NOT EXISTS contact_messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                registration_no TEXT,
-                email TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                message TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-            """
-        )
+        _ensure_contact_messages_table(cursor)
         cursor.execute(
             """
-            INSERT INTO contact_messages (name, registration_no, email, subject, message)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO contact_messages (name, registration_no, email, subject, message, status)
+            VALUES (?, ?, ?, ?, ?, 'Pending')
             """,
             (
                 payload.name.strip(),
@@ -544,5 +601,57 @@ def submit_contact_message(payload: ContactMessageRequest):
             "success": True,
             "message": "Your message has been sent to the Examination Cell.",
         }
+    finally:
+        connection.close()
+
+
+@app.get("/api/contact/messages")
+def get_contact_messages(email: str = "", registration_no: str = ""):
+    """Return submitted student inquiries.
+
+    - Used by the Faculty Dashboard (Students section) without filters to show all inquiries.
+    - Used by the Student Portal with `email` to show only that student's submitted issues.
+    """
+    connection = get_database()
+    try:
+        cursor = connection.cursor()
+        _ensure_contact_messages_table(cursor)
+        query = (
+            "SELECT id, name, registration_no, email, subject, message, status, created_at "
+            "FROM contact_messages WHERE 1=1"
+        )
+        params = []
+        if email.strip():
+            query += " AND LOWER(email) = LOWER(?)"
+            params.append(email.strip())
+        elif registration_no.strip():
+            query += " AND UPPER(registration_no) = UPPER(?)"
+            params.append(registration_no.strip())
+        query += " ORDER BY id DESC"
+        rows = cursor.execute(query, params).fetchall()
+        return {"messages": [dict(r) for r in rows]}
+    finally:
+        connection.close()
+
+
+@app.patch("/api/contact/messages/{message_id}")
+def update_contact_message_status(message_id: int, payload: InquiryStatusUpdate):
+    """Allow faculty to mark a student inquiry as Pending or Resolved."""
+    new_status = payload.status.strip().title()
+    if new_status not in ("Pending", "Resolved"):
+        return {"success": False, "message": "Status must be 'Pending' or 'Resolved'."}
+
+    connection = get_database()
+    try:
+        cursor = connection.cursor()
+        _ensure_contact_messages_table(cursor)
+        cursor.execute(
+            "UPDATE contact_messages SET status = ? WHERE id = ?",
+            (new_status, message_id),
+        )
+        connection.commit()
+        if cursor.rowcount == 0:
+            return {"success": False, "message": "Inquiry not found."}
+        return {"success": True, "id": message_id, "status": new_status}
     finally:
         connection.close()

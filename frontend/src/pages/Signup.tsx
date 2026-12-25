@@ -52,11 +52,11 @@ function Signup() {
       return;
     }
 
-    // Format: Session & Admission Year (e.g. F23, SP24) - Program (e.g. BSSE) - Roll No (e.g. 011)
-    const regNoPattern = /^[A-Z]{1,3}\d{2}-[A-Z]+-\d{3}$/;
-    if (!regNoPattern.test(trimmedRegNo)) {
+    // Faculty ID format: 3-24 uppercase letters, numbers, or hyphens (e.g. FAC-101, EMP-204)
+    const facultyIdPattern = /^[A-Z0-9-]{3,24}$/;
+    if (!facultyIdPattern.test(trimmedRegNo)) {
       setError(
-        "Registration number must follow the format: F23-BSSE-011 or SP24-BSSE-011 (Session & Year - Program - Roll Number)."
+        "Faculty ID must be 3–24 characters using letters, numbers, or hyphens (e.g. FAC-101)."
       );
       return;
     }
@@ -66,11 +66,11 @@ function Signup() {
       return;
     }
 
-    // Email authentication: must be a valid @gmail.com address
-    const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
-    if (!gmailPattern.test(trimmedEmail)) {
+    // Faculty email authentication: accepts official university email or Gmail
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/i;
+    if (!emailPattern.test(trimmedEmail)) {
       setError(
-        "Please enter a valid Gmail address ending with @gmail.com."
+        "Please enter a valid faculty email address (e.g. name@fui.edu.pk or name@gmail.com)."
       );
       return;
     }
@@ -132,7 +132,7 @@ function Signup() {
             registration_no: trimmedRegNo,
             email: trimmedEmail.toLowerCase(),
             password: password,
-            role: "student",
+            role: "faculty",
           }),
         }
       );
@@ -221,10 +221,10 @@ function Signup() {
 
         <div className="auth-form-container">
 
-          <h2>Create Account</h2>
+          <h2>Create Faculty Account</h2>
 
           <p className="form-description">
-            Create your account to access the ETIS dashboard.
+            Register an Examination Cell / Faculty account to manage schedules, halls, and student inquiries.
           </p>
 
 
@@ -273,20 +273,20 @@ function Signup() {
             <div className="form-group">
 
               <label htmlFor="registrationNo">
-                Registration Number
+                Faculty / Employee ID
               </label>
 
               <input
                 id="registrationNo"
                 type="text"
-                placeholder="e.g. F23-BSSE-011"
+                placeholder="e.g. FAC-101"
                 value={registrationNo}
                 onChange={(event) =>
                   setRegistrationNo(event.target.value.toUpperCase())
                 }
               />
               <small style={{ color: "#686158", fontSize: "12px", marginTop: "5px" }}>
-                Format: F23-BSSE-011 (Admission Year - Program - Roll Number)
+                Format: 3–24 letters, numbers, or hyphens (e.g. FAC-101, EMP-204)
               </small>
 
             </div>
@@ -429,10 +429,20 @@ function Signup() {
 
           <div className="auth-footer">
 
-            Already have an account?{" "}
+            Already have a faculty account?{" "}
 
             <Link to="/login">
-              Login
+              Faculty Login
+            </Link>
+
+          </div>
+
+          <div className="auth-footer" style={{ marginTop: "6px" }}>
+
+            Are you a student?{" "}
+
+            <Link to="/student-signup">
+              Create Student Account
             </Link>
 
           </div>

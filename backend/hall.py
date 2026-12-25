@@ -470,6 +470,10 @@ def generate(body: GenerateIn):
 
 class AutoAssignDutiesIn(BaseModel):
     date: Optional[str] = None
+    # Optional: limit auto-assignment to a specific number of rooms/halls.
+    room_count: Optional[int] = Field(default=None, ge=1, le=200)
+    # Optional: fixed number of teachers per room (if omitted, uses 1:30 ratio, min 1).
+    teachers_per_room: Optional[int] = Field(default=None, ge=1, le=10)
 
 
 @router.get("/duties")
@@ -541,7 +545,13 @@ def get_duties_roster(date: Optional[str] = Query(None)):
 
 @router.post("/duties/auto-assign")
 def auto_assign_duties(body: AutoAssignDutiesIn):
-    """Auto-assign invigilators to halls for a date based on 1:30 ratio and balanced load, keeping seating intact."""
+    """Auto-assign invigilators to halls for a date with balanced load and no double-booking.
+
+    - If `room_count` is provided, only the first `room_count` halls (active/seated first)
+      receive invigilators; extra halls are cleared for that date.
+    - If `teachers_per_room` is provided, assigns that fixed count to each selected room;
+      otherwise uses each hall's 1:30 student ratio (minimum 1 if `room_count` is specified).
+    """
     day = _day(body.date)
     plan = get_plan(day)
     load = _invigilator_load(day)
@@ -554,20 +564,64 @@ def auto_assign_duties(body: AutoAssignDutiesIn):
     order = sorted(invs, key=lambda i: (load.get(i["id"], 0), rng.random()))
     taken: set[int] = set()
 
+    halls_map = plan.setdefault("halls", {})
+
+    # Determine which halls to assign (prioritize halls that have seated students)
+    if body.room_count is not None:
+        sorted_halls = sorted(
+            halls,
+            key=lambda h: (0 if halls_map.get(str(h["id"]), {}).get("students", 0) > 0 else 1, h["id"]),
+        )
+        selected_ids = {str(h["id"]) for h in sorted_halls[: body.room_count]}
+    else:
+        selected_ids = {str(h["id"]) for h in halls}
+
+    rooms_assigned = 0
+    teachers_assigned = 0
+
     for hall in halls:
         hid_str = str(hall["id"])
-        h_data = plan.get("halls", {}).get(hid_str)
-        if not h_data:
+        h_data = halls_map.get(hid_str)
+
+        if hid_str not in selected_ids:
+            if h_data is not None:
+                h_data["invigilators"] = []
             continue
-        need = h_data.get("required", 0)
+
+        # Ensure an entry exists if faculty picked a room without seating yet
+        if h_data is None:
+            h_data = {
+                "rows": [],
+                "students": 0,
+                "required": 0,
+                "invigilators": [],
+                "exam_name": "Final Term Exam",
+                "exam_subject": "",
+            }
+            halls_map[hid_str] = h_data
+
+        if body.teachers_per_room is not None:
+            need = body.teachers_per_room
+        else:
+            raw_req = h_data.get("required", 0)
+            need = raw_req if raw_req > 0 else (1 if body.room_count is not None else 0)
+
         chosen = [i["id"] for i in order if i["id"] not in taken][:need]
         taken.update(chosen)
         h_data["invigilators"] = chosen
+        if chosen:
+            rooms_assigned += 1
+            teachers_assigned += len(chosen)
 
     with db() as con:
         con.execute("INSERT OR REPLACE INTO plans(day,payload) VALUES(?,?)", (day, json.dumps(plan)))
 
-    return {"ok": True, "date": day}
+    return {
+        "ok": True,
+        "date": day,
+        "rooms_assigned": rooms_assigned,
+        "teachers_assigned": teachers_assigned,
+    }
 
 
 @router.get("")
@@ -734,3 +788,65 @@ def set_invigilators(hall_id: int, body: InvigilatorAssignIn, date: Optional[str
     with db() as con:
         con.execute("UPDATE plans SET payload=? WHERE day=?", (json.dumps(plan), day))
     return {"ok": True}
+
+
+# =============================================================================
+# STUDENT PORTAL PUBLISH ENDPOINTS
+# =============================================================================
+# Stores which exam dates faculty have explicitly uploaded from the Halls page
+# so students see only published seating arrangements in their portal.
+
+def _ensure_published_seating_table() -> None:
+    with db() as con:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS published_seating (
+                day TEXT PRIMARY KEY,
+                published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+
+
+_ensure_published_seating_table()
+
+
+class PublishSeatingIn(BaseModel):
+    date: Optional[str] = None
+
+
+@router.post("/publish")
+def publish_seating_plan(body: PublishSeatingIn):
+    """Upload/publish all hall seating plans for the given date to the Student Portal."""
+    day = _day(body.date)
+    # Ensure a plan exists for that day before publishing it to students.
+    get_plan(day)
+    with db() as con:
+        _ensure_published_seating_table()
+        con.execute(
+            """
+            INSERT INTO published_seating (day, published_at)
+            VALUES (?, CURRENT_TIMESTAMP)
+            ON CONFLICT(day) DO UPDATE SET published_at = CURRENT_TIMESTAMP
+            """,
+            (day,),
+        )
+    return {
+        "success": True,
+        "date": day,
+        "message": f"Seating arrangement for {day} uploaded to the Student Portal.",
+    }
+
+
+@router.get("/published")
+def list_published_seating_dates():
+    """Return all exam dates explicitly uploaded by faculty for the Student Portal."""
+    with db() as con:
+        _ensure_published_seating_table()
+        rows = con.execute(
+            "SELECT day, published_at FROM published_seating ORDER BY day DESC"
+        ).fetchall()
+    return {
+        "dates": [r["day"] for r in rows],
+        "entries": [dict(r) for r in rows],
+    }

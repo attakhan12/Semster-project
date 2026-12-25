@@ -20,6 +20,7 @@ import {
   CalendarOff,
   UserPlus,
   Trash2,
+  Upload,
 } from "lucide-react";
 import "../datesheet.css";
 import { apiUrl } from "../config/api";
@@ -116,6 +117,7 @@ export default function DateSheet() {
   const [generatedExamType, setGeneratedExamType] = useState("");
   const [generatedStartDate, setGeneratedStartDate] = useState("");
   const [generatedEndDate, setGeneratedEndDate] = useState("");
+  const [publishing, setPublishing] = useState(false);
 
   const [loadingCourses, setLoadingCourses] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -452,6 +454,45 @@ export default function DateSheet() {
     }));
   }
 
+  // Upload/publish the current generated date sheet so it appears in the Student Portal.
+  async function uploadToStudentPortal() {
+    if (!calendar.length || !exams.length) {
+      setError("Generate a date sheet first before uploading to the Student Portal.");
+      return;
+    }
+    setPublishing(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`${API}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          success: true,
+          exam_type: generatedExamType || examType,
+          semesters: generatedSemesters,
+          start_date: generatedStartDate,
+          end_date: generatedEndDate,
+          total_exam_days: calendar.length,
+          total_papers: exams.length,
+          duration_minutes: duration,
+          start_time: startTime,
+          calendar,
+          datesheet: exams,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.detail || "Could not upload date sheet.");
+      }
+      setNotice("Date sheet uploaded! Students can now view and download it in the Student Portal.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload date sheet.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+
   async function generate() {
     setError("");
     setNotice("");
@@ -765,6 +806,15 @@ export default function DateSheet() {
             </div>
 
             <div className="table-actions">
+              <button
+                className="datesheet-primary-button"
+                onClick={uploadToStudentPortal}
+                disabled={!calendar.length || publishing}
+                title="Publish this date sheet to the Student Portal"
+              >
+                <Upload size={15} />
+                {publishing ? "Uploading..." : "Upload to Student Portal"}
+              </button>
               <button
                 className="datesheet-light-button"
                 onClick={printTimetable}

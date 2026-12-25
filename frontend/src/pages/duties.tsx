@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardList,
+  DoorOpen,
   Pencil,
   Plus,
   Printer,
@@ -64,6 +65,13 @@ const EMPTY_FACULTY_FORM = {
   designation: "Lecturer",
 };
 
+const EMPTY_ROOM_FORM = {
+  name: "",
+  building: "",
+  kind: "section" as "lecture" | "section",
+  capacity: 40,
+};
+
 const todayIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -81,6 +89,10 @@ export default function DutiesPage() {
   // Per-hall pending selection for "+ Assign"
   const [selectedInvByHall, setSelectedInvByHall] = useState<Record<number, string>>({});
 
+  // Custom Auto-Assign options: decide how many rooms & optional teachers per room
+  const [roomCountInput, setRoomCountInput] = useState<string>("");
+  const [teachersPerRoomInput, setTeachersPerRoomInput] = useState<string>("");
+
   // Faculty directory filters
   const [search, setSearch] = useState("");
   const [designationFilter, setDesignationFilter] = useState("All");
@@ -90,6 +102,11 @@ export default function DutiesPage() {
   const [editingInv, setEditingInv] = useState<Invigilator | null>(null);
   const [form, setForm] = useState(EMPTY_FACULTY_FORM);
   const [saving, setSaving] = useState(false);
+
+  // Add Room / Hall modal (calls POST /api/halls so it syncs with the Halls page too)
+  const [roomModalOpen, setRoomModalOpen] = useState(false);
+  const [roomForm, setRoomForm] = useState(EMPTY_ROOM_FORM);
+  const [savingRoom, setSavingRoom] = useState(false);
 
   const loadDuties = useCallback(async (targetDate: string) => {
     setLoading(true);
@@ -201,16 +218,37 @@ export default function DutiesPage() {
     setError(null);
     setNotice(null);
     try {
+      const parsedRooms = roomCountInput.trim() ? Number(roomCountInput) : null;
+      const parsedTeachers = teachersPerRoomInput.trim() ? Number(teachersPerRoomInput) : null;
+
+      if (parsedRooms !== null && (Number.isNaN(parsedRooms) || parsedRooms < 1)) {
+        throw new Error("Please enter at least 1 room for auto-assign.");
+      }
+      if (parsedTeachers !== null && (Number.isNaN(parsedTeachers) || parsedTeachers < 1)) {
+        throw new Error("Teachers per room must be at least 1.");
+      }
+
+      const payload: { date: string; room_count?: number; teachers_per_room?: number } = { date };
+      if (parsedRooms !== null) payload.room_count = parsedRooms;
+      if (parsedTeachers !== null) payload.teachers_per_room = parsedTeachers;
+
       const res = await fetch(`${API}/api/halls/duties/auto-assign`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.detail ?? `Auto-assign failed (${res.status})`);
       }
-      setNotice(`Auto-assigned balanced invigilation duties for ${date} (1:30 ratio).`);
+      const data = await res.json().catch(() => ({}));
+      const roomText = data.rooms_assigned != null ? `${data.rooms_assigned} room(s)` : "all active rooms";
+      const teacherText =
+        data.teachers_assigned != null ? `${data.teachers_assigned} teacher(s)` : "balanced faculty";
+      setNotice(
+        `Auto-assigned ${teacherText} across ${roomText} for ${date}` +
+          (parsedTeachers ? ` (${parsedTeachers}/room).` : " (1:30 ratio).")
+      );
       await loadDuties(date);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Auto-assign failed.");
@@ -271,6 +309,62 @@ export default function DutiesPage() {
     }
   }
 
+  async function handleSaveRoom(e: FormEvent) {
+    e.preventDefault();
+    const roomName = roomForm.name.trim();
+    if (!roomName) return;
+    setSavingRoom(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API}/api/halls`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: roomName,
+          building: roomForm.building.trim(),
+          kind: roomForm.kind,
+          capacity: Math.max(1, Number(roomForm.capacity) || 40),
+          date,
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.detail ?? `Could not add room (${res.status})`);
+      }
+      setRoomModalOpen(false);
+      setRoomForm(EMPTY_ROOM_FORM);
+      setNotice(`Added room "${roomName}" to the examination halls and duty roster.`);
+      await loadDuties(date);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add room.");
+    } finally {
+      setSavingRoom(false);
+    }
+  }
+
+  async function handleDeleteRoom(hall: HallDuty) {
+    if (!window.confirm(`Delete "${hall.name}"? This will remove it from Halls and Duties.`)) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API}/api/halls/${hall.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.detail ?? `Failed to delete ${hall.name}`);
+      }
+      setNotice(`Deleted "${hall.name}" from examination halls and duty roster.`);
+      await loadDuties(date);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete room.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleDeleteFaculty(inv: Invigilator) {
     if (!window.confirm(`Remove ${inv.name} from active invigilators?`)) return;
     setBusy(true);
@@ -311,7 +405,7 @@ export default function DutiesPage() {
               </p>
             </div>
 
-            <div className="dt-hero-actions">
+            <div className="dt-hero-actions" style={{ flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
               <button
                 type="button"
                 className="dt-btn subtle"
@@ -323,11 +417,89 @@ export default function DutiesPage() {
               <button
                 type="button"
                 className="dt-btn"
+                onClick={() => {
+                  setRoomForm(EMPTY_ROOM_FORM);
+                  setRoomModalOpen(true);
+                }}
+              >
+                <DoorOpen size={16} />
+                <span>Add Room</span>
+              </button>
+              <button
+                type="button"
+                className="dt-btn"
                 onClick={openAddModal}
               >
                 <UserPlus size={16} />
                 <span>Add Faculty</span>
               </button>
+
+              {/* Custom room count & teachers-per-room controls for Auto-Assign */}
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  background: "rgba(255, 255, 255, 0.14)",
+                  border: "1px solid rgba(255, 255, 255, 0.25)",
+                  padding: "4px 8px",
+                  borderRadius: "10px",
+                }}
+              >
+                <label
+                  htmlFor="dt-room-count"
+                  style={{ fontSize: "11px", fontWeight: 600, color: "#f4f1ea" }}
+                  title="Leave blank to assign all active rooms"
+                >
+                  Rooms
+                </label>
+                <input
+                  id="dt-room-count"
+                  type="number"
+                  min={1}
+                  max={Math.max(1, halls.length)}
+                  placeholder="All"
+                  value={roomCountInput}
+                  onChange={(e) => setRoomCountInput(e.target.value)}
+                  style={{
+                    width: "56px",
+                    padding: "5px 6px",
+                    borderRadius: "6px",
+                    border: "1px solid rgba(255,255,255,0.35)",
+                    background: "#fbfaf6",
+                    color: "#174b3d",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                  }}
+                />
+                <label
+                  htmlFor="dt-teachers-per-room"
+                  style={{ fontSize: "11px", fontWeight: 600, color: "#f4f1ea" }}
+                  title="Leave blank to use automatic 1:30 ratio"
+                >
+                  /Room
+                </label>
+                <input
+                  id="dt-teachers-per-room"
+                  type="number"
+                  min={1}
+                  max={10}
+                  placeholder="1:30"
+                  value={teachersPerRoomInput}
+                  onChange={(e) => setTeachersPerRoomInput(e.target.value)}
+                  style={{
+                    width: "56px",
+                    padding: "5px 6px",
+                    borderRadius: "6px",
+                    border: "1px solid rgba(255,255,255,0.35)",
+                    background: "#fbfaf6",
+                    color: "#174b3d",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                  }}
+                />
+              </div>
+
               <button
                 type="button"
                 className="dt-btn primary"
@@ -335,7 +507,13 @@ export default function DutiesPage() {
                 onClick={handleAutoAssign}
               >
                 <Sparkles size={16} />
-                <span>{busy ? "Assigning..." : "Auto-Assign Duties"}</span>
+                <span>
+                  {busy
+                    ? "Assigning..."
+                    : roomCountInput.trim()
+                    ? `Auto-Assign (${roomCountInput} Room${Number(roomCountInput) > 1 ? "s" : ""})`
+                    : "Auto-Assign Duties"}
+                </span>
               </button>
             </div>
           </section>
@@ -457,23 +635,35 @@ export default function DutiesPage() {
                         </p>
                       </div>
 
-                      {hall.students === 0 ? (
-                        <span className="dt-badge idle">No Exam Seated</span>
-                      ) : isMet ? (
-                        <span className="dt-badge ok">
-                          <CheckCircle2 size={13} />
-                          <span>
-                            {hall.invigilators.length} / {hall.required} Covered
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        {hall.students === 0 ? (
+                          <span className="dt-badge idle">No Exam Seated</span>
+                        ) : isMet ? (
+                          <span className="dt-badge ok">
+                            <CheckCircle2 size={13} />
+                            <span>
+                              {hall.invigilators.length} / {hall.required} Covered
+                            </span>
                           </span>
-                        </span>
-                      ) : (
-                        <span className="dt-badge warn">
-                          <AlertTriangle size={13} />
-                          <span>
-                            {hall.invigilators.length} / {hall.required} Needed
+                        ) : (
+                          <span className="dt-badge warn">
+                            <AlertTriangle size={13} />
+                            <span>
+                              {hall.invigilators.length} / {hall.required} Needed
+                            </span>
                           </span>
-                        </span>
-                      )}
+                        )}
+                        <button
+                          type="button"
+                          className="dt-icon-btn danger"
+                          disabled={busy}
+                          onClick={() => handleDeleteRoom(hall)}
+                          title={`Delete ${hall.name}`}
+                          aria-label={`Delete ${hall.name}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="dt-hall-meta">
@@ -718,6 +908,92 @@ export default function DutiesPage() {
                 </button>
                 <button type="submit" className="dt-btn primary" disabled={saving}>
                   {saving ? "Saving..." : editingInv ? "Save Changes" : "Add Faculty"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Examination Room / Hall Modal */}
+      {roomModalOpen && (
+        <div className="dt-modal-backdrop" onClick={() => setRoomModalOpen(false)}>
+          <div className="dt-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="dt-modal-head">
+              <h3>Add Examination Room / Hall</h3>
+              <button
+                type="button"
+                className="dt-icon-btn"
+                onClick={() => setRoomModalOpen(false)}
+                aria-label="Close modal"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveRoom}>
+              <div className="dt-field">
+                <label htmlFor="room-name">Room / Hall Name</label>
+                <input
+                  id="room-name"
+                  type="text"
+                  required
+                  placeholder="e.g., LH-5 or Section Room D"
+                  value={roomForm.name}
+                  onChange={(e) => setRoomForm((r) => ({ ...r, name: e.target.value }))}
+                />
+              </div>
+
+              <div className="dt-field">
+                <label htmlFor="room-building">Building / Location</label>
+                <input
+                  id="room-building"
+                  type="text"
+                  placeholder="e.g., Academic Block B"
+                  value={roomForm.building}
+                  onChange={(e) => setRoomForm((r) => ({ ...r, building: e.target.value }))}
+                />
+              </div>
+
+              <div className="dt-field">
+                <label htmlFor="room-kind">Room Type</label>
+                <select
+                  id="room-kind"
+                  value={roomForm.kind}
+                  onChange={(e) =>
+                    setRoomForm((r) => ({ ...r, kind: e.target.value as "lecture" | "section" }))
+                  }
+                >
+                  <option value="lecture">Lecture Hall</option>
+                  <option value="section">Section Room</option>
+                </select>
+              </div>
+
+              <div className="dt-field">
+                <label htmlFor="room-capacity">Seat Capacity</label>
+                <input
+                  id="room-capacity"
+                  type="number"
+                  min={1}
+                  max={500}
+                  required
+                  value={roomForm.capacity}
+                  onChange={(e) =>
+                    setRoomForm((r) => ({ ...r, capacity: Number(e.target.value) || 1 }))
+                  }
+                />
+              </div>
+
+              <div className="dt-modal-actions">
+                <button
+                  type="button"
+                  className="dt-btn subtle"
+                  onClick={() => setRoomModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="dt-btn primary" disabled={savingRoom}>
+                  {savingRoom ? "Adding..." : "Add Room"}
                 </button>
               </div>
             </form>

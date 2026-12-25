@@ -131,6 +131,22 @@ def init_repeaters_db():
 init_repeaters_db()
 
 
+def init_published_datesheet_db():
+    with get_db() as con:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS published_datesheet (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                payload TEXT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+
+
+init_published_datesheet_db()
+
+
 def get_all_subjects() -> dict[int, list[dict]]:
     """Fetch all subjects organized by semester from the SQLite database."""
     with get_db() as con:
@@ -456,7 +472,7 @@ def generate_datesheet(request: DateSheetRequest):
 
     actual_end_date = date.fromisoformat(calendar_rows[-1]["date"]) if calendar_rows else request.start_date
 
-    return {
+    result = {
         "success": True,
         "exam_type": request.exam_type,
         "semesters": semesters,
@@ -469,4 +485,77 @@ def generate_datesheet(request: DateSheetRequest):
         "start_time": request.start_time,
         "calendar": calendar_rows,
         "datesheet": flat_datesheet,
+    }
+
+    # Save latest generated date sheet so students can view & download it read-only.
+    import json as _json
+    with get_db() as con:
+        con.execute(
+            """
+            INSERT INTO published_datesheet (id, payload, updated_at)
+            VALUES (1, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(id) DO UPDATE SET
+                payload = excluded.payload,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (_json.dumps(result),),
+        )
+
+    return result
+
+
+@router.get("/latest")
+def get_latest_datesheet():
+    """Return the latest generated/uploaded date sheet for the Student Portal (read-only)."""
+    import json as _json
+    with get_db() as con:
+        row = con.execute(
+            "SELECT payload, updated_at FROM published_datesheet WHERE id = 1"
+        ).fetchone()
+    if not row:
+        return {"available": False, "updated_at": None, "datesheet": None}
+    try:
+        payload = _json.loads(row["payload"])
+    except Exception:
+        return {"available": False, "updated_at": None, "datesheet": None}
+    return {
+        "available": True,
+        "updated_at": row["updated_at"],
+        "datesheet": payload,
+    }
+
+
+@router.post("/publish")
+def publish_datesheet(payload: dict):
+    """Explicitly upload/publish the faculty's current generated date sheet to the Student Portal.
+
+    Called by the 'Upload to Student Portal' button in frontend/src/pages/datesheet.tsx.
+    Stores the full timetable JSON in SQLite table `published_datesheet` (row id = 1).
+    """
+    import json as _json
+    if not isinstance(payload, dict) or not payload.get("datesheet"):
+        raise HTTPException(
+            status_code=400,
+            detail="Generate a date sheet first before uploading to the Student Portal.",
+        )
+
+    with get_db() as con:
+        con.execute(
+            """
+            INSERT INTO published_datesheet (id, payload, updated_at)
+            VALUES (1, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(id) DO UPDATE SET
+                payload = excluded.payload,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (_json.dumps(payload),),
+        )
+        row = con.execute(
+            "SELECT updated_at FROM published_datesheet WHERE id = 1"
+        ).fetchone()
+
+    return {
+        "success": True,
+        "message": "Date sheet uploaded to the Student Portal successfully.",
+        "updated_at": row["updated_at"] if row else None,
     }

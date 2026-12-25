@@ -39,31 +39,46 @@ interface ChatMessage {
   time: string;
 }
 
-// LABEL: Offline FAQ menu.
-// Change/add objects here to change the displayed fallback questions; backend menu data can replace these when available.
+// LABEL: Offline FAQ menu (mirrors backend/main.py FAQ_MENU_ITEMS).
 const DEFAULT_FAQ_MENU: FaqMenuItem[] = [
-  { id: "1", question: "What is the name of the student?" },
-  { id: "2", question: "What is the roll no?" },
-  { id: "3", question: "What semester can register?" },
-  { id: "4", question: "What is date sheet?" },
-  { id: "5", question: "Exit" },
+  { id: "1", question: "What is the latest published date sheet?" },
+  { id: "2", question: "How do I find my hall and seating plan?" },
+  { id: "3", question: "What are the examination rules?" },
+  { id: "4", question: "Tell me about Foundation University Islamabad (FUI)" },
+  { id: "5", question: "What is the admit card & reporting policy?" },
+  { id: "6", question: "How do I register / login (Student vs Faculty)?" },
+  { id: "7", question: "How can I contact the Examination Cell?" },
+  { id: "8", question: "Exit" },
 ];
 
-// LABEL: Offline chatbot answers.
-// Change a returned string to change that FAQ answer when the backend is unavailable.
-// Changing the conditions (for example the "name" text) changes which user input selects the answer.
+// LABEL: Offline fallback answers when the FastAPI backend is unreachable.
 const LOCAL_FAQ_FALLBACK = (question: string): string => {
   const q = question.trim().toLowerCase();
-  if (q === "1" || q.includes("name")) return "Student Name: Ali Ahmed";
-  if (q === "2" || q.includes("roll")) return "Roll No: SE-2023-045";
-  if (q === "3" || q.includes("semester") || q.includes("register")) {
-    return "Eligible Semesters: Semesters 1 to 8 can register.";
+  if (q === "1" || q.includes("date sheet") || q.includes("datesheet") || q.includes("schedule")) {
+    return "Open the Student Portal -> 'Date Sheet' tab to view and download the latest published timetable (CSV or PDF).";
   }
-  if (q === "4" || q.includes("date sheet") || q.includes("datesheet")) {
-    return "Date Sheet: Mid Term starts Dec 14, 2026 at 09:00 AM.";
+  if (q === "2" || q.includes("seat") || q.includes("hall") || q.includes("room")) {
+    return "Open the Student Portal -> 'Seating Plan', select the exam date and hall, and type your Roll Number to highlight your seat.";
   }
-  if (q === "5" || q === "exit") return "Goodbye!";
-  return "Sorry, I don't know that. Ask about: name, roll no, semester, or date sheet.";
+  if (q === "3" || q.includes("rule") || q.includes("regulation")) {
+    return "Key rules: Bring Admit Card & original Student ID, arrive 15 min early, no mobile phones/smartwatches, and sit only in your assigned seat.";
+  }
+  if (q === "4" || q.includes("fui") || q.includes("university") || q.includes("campus")) {
+    return "Foundation University Islamabad (FUI) — Dept. of Software Engineering, Academic Block II, Room 204. Email: examcell.se@fui.edu.pk | Ext. 240.";
+  }
+  if (q === "5" || q.includes("admit") || q.includes("id card") || q.includes("late")) {
+    return "Bring your printed Admit Card and original Student ID card. Report 15 min early; entry closes 20 min after paper distribution.";
+  }
+  if (q === "6" || q.includes("register") || q.includes("login") || q.includes("signup")) {
+    return "Students register at /student-signup (format F23-BSSE-011 + Gmail). Faculty register at /signup (Faculty ID + university/Gmail email).";
+  }
+  if (q === "7" || q.includes("contact") || q.includes("email") || q.includes("phone") || q.includes("hours")) {
+    return "Exam Cell: Academic Block II, Room 204 | examcell.se@fui.edu.pk | +92 (51) 515-1437 Ext. 240 | Mon–Fri 08:30 AM – 04:00 PM.";
+  }
+  if (q === "8" || q === "exit" || q === "bye") {
+    return "Goodbye! Best of luck with your exams at Foundation University Islamabad!";
+  }
+  return "Ask me about Date Sheet, Seating Plan, Exam Rules, FUI campus info, Admit Cards, Registration, Repeaters, Fees, GPA, or Exam Cell contact!";
 };
 
 const nowTime = () =>
@@ -79,7 +94,7 @@ export default function ContactPage() {
     {
       id: 1,
       sender: "bot",
-      text: "Welcome to ETIS FAQ Assistant! Select a question from the menu above or type a number (1–5) / question below.",
+      text: "Welcome to ETIS & FUI Assistant! Pick a question (1–8) from the menu above or ask anything about exams, rules, seating, GPA, repeaters, or Foundation University Islamabad.",
       time: nowTime(),
     },
   ]);
@@ -168,9 +183,9 @@ export default function ContactPage() {
         },
       ]);
       if (
-        trimmed === "5" ||
+        trimmed === "8" ||
         trimmed.toLowerCase() === "exit" ||
-        answer.trim().toLowerCase() === "goodbye!"
+        answer.trim().toLowerCase().startsWith("goodbye")
       ) {
         setSessionEnded(true);
       }
@@ -465,14 +480,14 @@ export default function ContactPage() {
               <div className="ct-menu-panel">
                 <div className="ct-menu-title">
                   <span>ETIS FAQ · Questions You Can Ask</span>
-                  <small>Click or type 1–5</small>
+                  <small>Click or type 1–8</small>
                 </div>
                 <div className="ct-menu-list">
                   {faqMenu.map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      className={`ct-menu-item ${item.id === "5" ? "exit" : ""}`}
+                      className={`ct-menu-item ${item.id === "8" ? "exit" : ""}`}
                       onClick={() => askChatbot(item.id)}
                       disabled={isTyping}
                     >
@@ -491,7 +506,7 @@ export default function ContactPage() {
                   <div className="ct-msg-avatar">
                     {msg.sender === "bot" ? <Bot size={15} /> : <User size={15} />}
                   </div>
-                  <div className="ct-bubble">
+                  <div className="ct-bubble" style={{ whiteSpace: "pre-line" }}>
                     {msg.text}
                     <span className="ct-msg-time">{msg.time}</span>
                   </div>
@@ -528,7 +543,7 @@ export default function ContactPage() {
             <form className="ct-chat-input" onSubmit={handleChatSubmit}>
               <input
                 type="text"
-                placeholder="Type a number (1–5) or ask about name, roll no, semester, date sheet..."
+                placeholder="Ask anything about FUI, date sheet, seating, rules, GPA, repeaters, or type 1–8..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 disabled={isTyping}

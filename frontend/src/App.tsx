@@ -17,6 +17,9 @@ import DutiesPage from "./pages/duties";
 import ContactPage from "./pages/contact";
 import RulesPage from "./pages/rules";
 import StudentsPage from "./pages/students";
+import StudentLogin from "./pages/studentLogin";
+import StudentSignup from "./pages/studentSignup";
+import StudentPortal from "./pages/studentPortal";
 
 function App() {
   return (
@@ -51,6 +54,9 @@ function App() {
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/rules" element={<RulesPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/student-login" element={<StudentLogin />} />
+        <Route path="/student-signup" element={<StudentSignup />} />
+        <Route path="/student" element={<StudentPortal />} />
         {/* Redirect unknown URLs to the login page */}
         <Route
           path="*"

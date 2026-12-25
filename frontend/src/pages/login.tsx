@@ -33,6 +33,8 @@ export default function Login() {
           body: JSON.stringify({
             email: email.trim(),
             password: password,
+            // Enforce faculty/admin role separation on the backend.
+            expected_role: "faculty",
           }),
         }
       );
@@ -182,6 +184,13 @@ export default function Login() {
             Don't have an account?{" "}
             <Link to="/signup">
               Create an account
+            </Link>
+          </p>
+
+          <p className="auth-footer" style={{ marginTop: "6px" }}>
+            Are you a student?{" "}
+            <Link to="/student-login">
+              Open Student Portal Login
             </Link>
           </p>
 

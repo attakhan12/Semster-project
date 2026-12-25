@@ -18,6 +18,18 @@ interface ExamStudent {
   notified_at: string | null;
 }
 
+// Student inquiries sent from the Student Portal "Contact & Inquiries" box
+interface StudentInquiry {
+  id: number;
+  name: string;
+  registration_no: string;
+  email: string;
+  subject: string;
+  message: string;
+  status?: string;
+  created_at: string;
+}
+
 const EMPTY_FORM = {
   full_name: "",
   registration_no: "",
@@ -46,6 +58,41 @@ export default function StudentsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
+  // Student inquiries state (live from GET /api/contact/messages)
+  const [inquiries, setInquiries] = useState<StudentInquiry[]>([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
+
+  async function loadInquiries() {
+    setInquiriesLoading(true);
+    try {
+      const res = await fetch(apiUrl("/api/contact/messages"));
+      if (res.ok) {
+        const data = await res.json();
+        setInquiries(Array.isArray(data.messages) ? data.messages : []);
+      }
+    } catch {
+      // Keep UI responsive even if backend is briefly unavailable
+    } finally {
+      setInquiriesLoading(false);
+    }
+  }
+
+  async function toggleInquiryStatus(inq: StudentInquiry) {
+    const nextStatus = inq.status === "Resolved" ? "Pending" : "Resolved";
+    try {
+      const res = await fetch(apiUrl(`/api/contact/messages/${inq.id}`), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (res.ok) {
+        await loadInquiries();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   async function loadStudents() {
     try {
       setLoading(true);
@@ -63,6 +110,7 @@ export default function StudentsPage() {
 
   useEffect(() => {
     loadStudents();
+    loadInquiries();
   }, []);
 
   async function handleAddStudent(e: FormEvent) {
@@ -525,6 +573,90 @@ export default function StudentsPage() {
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* ─────────── STUDENT INQUIRIES (FROM STUDENT PORTAL) ─────────── */}
+          <div className="users-container" style={{ marginTop: "24px" }}>
+            <div className="users-header">
+              <div>
+                <span className="dashboard-label">STUDENT PORTAL · HELPDESK</span>
+                <h2 style={{ margin: "4px 0", fontSize: "22px", color: "#174b3d" }}>
+                  Student Inquiries ({inquiries.length})
+                </h2>
+                <p>
+                  All questions and issues sent by students from the Student Portal Contact box appear here.
+                </p>
+              </div>
+              <button className="refresh-button" onClick={loadInquiries}>
+                Refresh Inquiries
+              </button>
+            </div>
+
+            {inquiriesLoading ? (
+              <div className="users-empty">Loading student inquiries...</div>
+            ) : inquiries.length === 0 ? (
+              <div className="users-empty">
+                <h3>No inquiries yet</h3>
+                <p>When a student submits a direct inquiry from the Student Portal, it will appear here.</p>
+              </div>
+            ) : (
+              <div className="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Reg No.</th>
+                      <th>Subject</th>
+                      <th>Message</th>
+                      <th>Status</th>
+                      <th>Submitted</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inquiries.map((inq) => {
+                      const isResolved = inq.status === "Resolved";
+                      return (
+                        <tr key={inq.id}>
+                          <td>
+                            <strong>{inq.name}</strong>
+                            <div style={{ fontSize: "12px", color: "#6d675f" }}>{inq.email}</div>
+                          </td>
+                          <td>{inq.registration_no || "—"}</td>
+                          <td><strong>{inq.subject}</strong></td>
+                          <td style={{ maxWidth: "280px", fontSize: "13px" }}>{inq.message}</td>
+                          <td>
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "4px 10px",
+                                borderRadius: "999px",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                background: isResolved ? "#e1f2ea" : "#fdf3dc",
+                                color: isResolved ? "#174b3d" : "#8a6200",
+                              }}
+                            >
+                              {isResolved ? "Resolved" : "Pending"}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: "12px", color: "#6d675f" }}>{inq.created_at}</td>
+                          <td>
+                            <button
+                              className="refresh-button"
+                              style={{ fontSize: "12px", padding: "6px 10px" }}
+                              onClick={() => toggleInquiryStatus(inq)}
+                            >
+                              {isResolved ? "Reopen" : "Mark Resolved"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
